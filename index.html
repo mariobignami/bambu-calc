@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="BambuCalc — calculadoras brasileiras gratuitas: salário líquido, rescisão, férias, 13º, CLT x PJ, seguro-desemprego, PLR, juros compostos e mais. Tabelas de 2026, tudo no navegador.">
+<title>BambuCalc — Calculadoras CLT e finanças</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b6e3f'/%3E%3Crect x='13' y='10' width='9' height='44' rx='4' fill='%23a7e8c3'/%3E%3Crect x='13' y='23' width='9' height='3' fill='%230b6e3f'/%3E%3Crect x='13' y='37' width='9' height='3' fill='%230b6e3f'/%3E%3Ccircle cx='36' cy='20' r='5' fill='none' stroke='%23ffd166' stroke-width='4'/%3E%3Ccircle cx='49' cy='44' r='5' fill='none' stroke='%23ffd166' stroke-width='4'/%3E%3Cpath d='M50 15 L34 49' stroke='%23ffd166' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f7f4; --surface:#ffffff; --surface2:#eef4ee; --ink:#14231a; --muted:#5a6d60;
+  --line:#d9e4da; --brand:#0b6e3f; --brand2:#0e8a4f; --brand-ink:#ffffff; --accent:#e8a317;
+  --accent-soft:#fdf3d7; --good:#0b6e3f; --bad:#b3382e; --shadow:0 10px 30px rgba(11,60,35,.10);
+  --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0d1511; --surface:#16211a; --surface2:#1c2b21; --ink:#e8f2ea; --muted:#9db4a5;
+    --line:#2a3d30; --brand:#2fbf71; --brand2:#25a35e; --brand-ink:#07130c; --accent:#ffd166;
+    --accent-soft:#2c2712; --good:#3ddc84; --bad:#ff8a7a; --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,[role="button"],select,summary{min-height:2.25rem}
+input:not([type="checkbox"]){min-height:2.75rem}
+a{color:var(--brand)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:12px;padding:10px 0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-height:44px}
+.logo svg{width:42px;height:42px;flex:none;border-radius:11px;box-shadow:var(--shadow)}
+.logo b{font-size:1.28rem;font-weight:800;letter-spacing:-.02em}
+.logo b span{color:var(--brand)}
+.logo small{display:block;font-size:.68rem;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.lang{margin-left:auto;display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:.82rem;
+  padding:6px 13px;border-radius:999px;cursor:pointer;min-height:36px;min-width:48px}
+.lang button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+/* ---------- hero ---------- */
+.hero{padding:38px 0 8px}
+.hero h1{font-size:clamp(1.9rem,5.2vw,3.1rem);line-height:1.08;letter-spacing:-.025em;margin:0 0 12px;font-weight:800;max-width:20ch}
+.hero h1 em{font-style:normal;color:var(--brand)}
+.hero p{margin:0 0 22px;color:var(--muted);font-size:1.05rem;max-width:62ch}
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--line);
+  border-radius:14px;padding:4px 8px 4px 16px;box-shadow:var(--shadow);max-width:640px}
+.search svg{flex:none;color:var(--muted)}
+.search input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1rem;outline:none;min-width:0}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--ink);
+  border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;
+  padding:4px 12px;font-size:.8rem;font-weight:700;margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
+.chips button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;
+  font-weight:700;font-size:.9rem;padding:8px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.chips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+/* ---------- grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;padding:18px 0 8px}
+.card{text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
+  padding:18px;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:8px;
+  transition:border-color .15s,transform .15s;min-height:150px}
+.card:hover{border-color:var(--brand2);transform:translateY(-2px)}
+.card .ic{width:44px;height:44px;border-radius:12px;background:var(--surface2);color:var(--brand);
+  display:grid;place-items:center}
+.card .ic svg{width:24px;height:24px}
+.card h3{margin:2px 0 0;font-size:1.05rem;font-weight:750;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:.9rem;flex:1}
+.card .tag{align-self:flex-start;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--brand);background:var(--surface2);padding:3px 9px;border-radius:999px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:44px 0;font-size:1rem}
+/* ---------- tool view ---------- */
+.tool{padding:22px 0 10px}
+.back{border:0;background:transparent;color:var(--brand);font:inherit;font-weight:750;cursor:pointer;
+  padding:8px 4px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.tool h2{font-size:clamp(1.6rem,4vw,2.3rem);margin:4px 0 8px;letter-spacing:-.02em;font-weight:800}
+.tool .desc{color:var(--muted);margin:0 0 18px;max-width:68ch}
+.formula{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+  border-radius:var(--radius);padding:14px 18px;margin:0 0 20px;font-size:.93rem}
+.formula b{display:block;margin-bottom:4px}
+.cols{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:start}
+.panel{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:20px}
+.panel h3{margin:0 0 16px;font-size:1rem;font-weight:800}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:650;font-size:.9rem;margin-bottom:6px}
+.field .hint{font-weight:500;color:var(--muted);font-size:.8rem}
+.field input[type="text"],.field input[type="date"],.field select{width:100%;font:inherit;color:var(--ink);
+  background:var(--bg);border:1.5px solid var(--line);border-radius:11px;padding:10px 13px;outline:none}
+.field input:focus,.field select:focus{border-color:var(--brand2)}
+.field.check label{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:40px;margin:0}
+.field.check input{width:20px;height:20px;accent-color:var(--brand);flex:none}
+.btn{border:0;border-radius:12px;font:inherit;font-weight:750;cursor:pointer;padding:11px 18px;min-height:46px;
+  display:inline-flex;align-items:center;gap:8px;text-decoration:none;justify-content:center}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn.ghost{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
+.btn.wa{background:#1faa55;color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.result-head{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:var(--radius);
+  padding:20px;margin-bottom:16px}
+@media (prefers-color-scheme:dark){.result-head{color:#07130c}}
+.result-head .lbl{font-size:.85rem;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.05em}
+.result-head .val{font-family:"IBM Plex Mono",monospace;font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:600;line-height:1.15;word-break:break-word}
+.result-head .sub{font-size:.92rem;opacity:.9;margin-top:4px}
+table.steps{width:100%;border-collapse:collapse;font-size:.93rem}
+table.steps td,table.steps th{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+table.steps td.v,table.steps th.v{text-align:right;font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap}
+table.steps td.f{color:var(--muted);font-size:.82rem;font-family:"IBM Plex Mono",monospace}
+table.steps tr.total td{font-weight:800;border-top:2px solid var(--brand);border-bottom:0}
+table.steps tr.neg td.v{color:var(--bad)}
+table.steps tr.pos td.v{color:var(--good)}
+.notes{margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:.88rem}
+.notes li{margin-bottom:5px}
+.chart{margin:16px 0 4px}
+.chart svg{width:100%;height:auto;display:block}
+.tablewrap{overflow-x:auto;margin-top:14px}
+.disclaimer{margin:26px 0 8px;background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;color:var(--muted);font-size:.9rem}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;color:var(--muted);font-size:.88rem}
+footer .src a{margin-right:14px}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:11px 20px;
+  border-radius:999px;font-weight:700;font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+[hidden]{display:none!important}
+@media (max-width:820px){
+  .cols{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr 1fr}
+  .hero{padding-top:26px}
+}
+@media (max-width:520px){
+  .grid{grid-template-columns:1fr}
+  .card{min-height:0}
+  .logo small{display:none}
+  table.steps td.f{display:none}
+}
+@media print{
+  header,.hero,.grid,.back,.actions,.chips,footer,.toast,#exampleBtn{display:none!important}
+  body{background:#fff;color:#000}
+  .cols{grid-template-columns:1fr}
+  .panel,.formula{border-color:#bbb}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hbar">
+    <a class="logo" href="#" id="homeLink" aria-label="BambuCalc">
+      <svg viewBox="0 0 64 64" role="img" aria-label="BambuCalc logo"><rect width="64" height="64" rx="14" fill="#0b6e3f"/><rect x="13" y="10" width="9" height="44" rx="4" fill="#a7e8c3"/><rect x="13" y="23" width="9" height="3" fill="#0b6e3f"/><rect x="13" y="37" width="9" height="3" fill="#0b6e3f"/><path d="M17.5 10 q10 -6 14 2 q-8 4 -14 -2" fill="#2fbf71"/><circle cx="36" cy="20" r="5" fill="none" stroke="#ffd166" stroke-width="4"/><circle cx="49" cy="44" r="5" fill="none" stroke="#ffd166" stroke-width="4"/><path d="M50 15 L34 49" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/></svg>
+      <span><b>Bambu<span>Calc</span></b><small data-i18n="tagline"></small></span>
+    </a>
+    <nav class="lang" aria-label="Language">
+      <button type="button" data-lang="pt">PT</button>
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="es">ES</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="homeView">
+    <div class="hero">
+      <span class="badge" data-i18n="badge"></span>
+      <h1 id="heroTitle"></h1>
+      <p data-i18n="heroSub"></p>
+      <div class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" autocomplete="off">
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="disclaimer" data-i18n="disclaimer"></div>
+  </section>
+
+  <section id="toolView" class="tool" hidden>
+    <button class="back" id="backBtn" type="button">← <span data-i18n="back"></span></button>
+    <h2 id="toolTitle"></h2>
+    <p class="desc" id="toolDesc"></p>
+    <div class="formula"><b data-i18n="howTitle"></b><span id="toolFormula"></span></div>
+    <div class="cols">
+      <div class="panel">
+        <h3 data-i18n="inputsTitle"></h3>
+        <form id="toolForm" novalidate></form>
+        <button class="btn ghost" id="exampleBtn" type="button" style="width:100%"></button>
+      </div>
+      <div class="panel" id="resultPanel">
+        <h3 data-i18n="resultTitle"></h3>
+        <div id="resultBody"></div>
+        <div class="actions">
+          <button class="btn primary" id="copyBtn" type="button"></button>
+          <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener"></a>
+          <button class="btn ghost" id="dlBtn" type="button"></button>
+        </div>
+      </div>
+    </div>
+    <div class="disclaimer" data-i18n="disclaimer"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="src"><b data-i18n="sources"></b><br>
+      <a href="https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal" target="_blank" rel="noopener">INSS — tabela de contribuição mensal</a>
+      <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm" target="_blank" rel="noopener">Decreto nº 12.797/2025 — salário mínimo 2026</a>
+      <a href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026" target="_blank" rel="noopener">Receita Federal — tabelas de IR 2026 (IRRF e PLR)</a>
+      <a href="https://www.gov.br/secom/pt-br/acompanhe-a-secom/noticias/2026/01/governo-do-brasil-reajusta-valores-do-seguro-desemprego" target="_blank" rel="noopener">Ministério do Trabalho — seguro-desemprego 2026</a>
+    </p>
+    <p data-i18n="footerNote"></p>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+/* ================= i18n ================= */
+var T = {
+pt:{
+ tagline:"Calculadoras do Brasil", badge:"Tabelas oficiais de 2026 · INSS, IRRF e seguro-desemprego",
+ heroTitle:"Quanto sobra no seu bolso, <em>sem letra miúda</em>.",
+ heroSub:"Salário líquido, rescisão, férias, 13º, CLT x PJ e finanças do dia a dia — com o passo a passo de cada conta, grátis e sem cadastro. Tudo roda no seu navegador: nenhum valor sai daqui.",
+ searchPh:"Buscar calculadora… (ex.: rescisão, juros, etanol)",
+ cat_all:"Todas", cat_work:"Trabalho CLT", cat_fin:"Finanças", cat_day:"Dia a dia",
+ back:"Todas as calculadoras", howTitle:"Como a conta é feita",
+ inputsTitle:"Seus valores", resultTitle:"Resultado e passo a passo",
+ example:"Preencher com um exemplo", copy:"Copiar resultado", whatsapp:"Enviar no WhatsApp",
+ download:"Baixar memória de cálculo", copied:"Resultado copiado!",
+ noResults:"Nenhuma calculadora encontrada para essa busca.",
+ disclaimer:"⚠️ Estimativa para você conferir e planejar — não substitui o RH, o contador ou um advogado trabalhista. Convenções coletivas, verbas variáveis e descontos específicos da sua empresa podem mudar o valor final.",
+ sources:"Fontes oficiais das tabelas de 2026:",
+ footerNote:"BambuCalc · Calculadoras gratuitas com as regras do Brasil. Valores em reais (R$), com formatação brasileira.",
+ brNote:"",
+ /* tools */
+ t_salario:"Salário líquido CLT", d_salario:"INSS e IRRF de 2026, com a isenção até R$ 5.000 e o redutor até R$ 7.350.",
+ f_salario:"INSS progressivo por faixa (Portaria MPS/MF nº 13/2026: 7,5% até R$ 1.621,00; 9% até R$ 2.902,84; 12% até R$ 4.354,27; 14% até o teto de R$ 8.475,55). IRRF pela tabela mensal de 2026, usando a maior dedução entre INSS + R$ 189,59 por dependente e o desconto simplificado de R$ 607,20. A Lei nº 15.270/2025 zera o IR de quem ganha até R$ 5.000/mês e reduz o imposto até R$ 7.350 (redutor = 978,62 − 0,133145 × salário).",
+ t_rescisao:"Rescisão trabalhista", d_rescisao:"Saldo de salário, aviso prévio, 13º, férias, FGTS e multa de 40%.",
+ f_rescisao:"Verbas da CLT: saldo de salário (dias do mês ÷ 30), aviso prévio de 30 dias + 3 por ano completo (máx. 90, Lei nº 12.506/2011), 13º e férias proporcionais por meses com fração ≥ 15 dias, férias vencidas + 1/3, e multa do FGTS de 40% na demissão sem justa causa (20% no acordo do art. 484-A). Valores brutos, antes de INSS/IRRF sobre as verbas tributáveis.",
+ t_ferias:"Férias + 1/3", d_ferias:"Quanto você recebe nas férias, com venda de dias (abono) opcional.",
+ f_ferias:"Art. 7º, XVII da Constituição: salário dos dias de férias + 1/3 constitucional. Vender até 10 dias é o abono pecuniário (CLT, art. 143), também com 1/3 e sem desconto de INSS/IRRF. Sobre férias + 1/3 incidem INSS e IRRF pelas tabelas de 2026.",
+ t_decimo:"13º salário", d_decimo:"Primeira e segunda parcelas, já com INSS e IRRF descontados.",
+ f_decimo:"Lei nº 4.090/1962: 1/12 do salário por mês trabalhado (fração ≥ 15 dias conta). A 1ª parcela é metade, sem desconto; INSS e IRRF incidem sobre o total na 2ª parcela, com as tabelas de 2026 e o redutor da Lei nº 15.270/2025.",
+ t_horas:"Horas extras", d_horas:"Extras de 50% e 100%, adicional noturno e reflexo no DSR.",
+ f_horas:"CLT, art. 59: hora extra vale pelo menos +50% (dias úteis) e +100% (domingos/feriados, conforme convenção). Adicional noturno de 20% sobre a hora (art. 73). O reflexo no descanso semanal remunerado (DSR) é extras ÷ dias úteis × dias de descanso.",
+ t_seguro:"Seguro-desemprego", d_seguro:"Quantas parcelas e quanto cai por mês, pela tabela de 2026.",
+ f_seguro:"Lei nº 7.998/1990 e tabela do Ministério do Trabalho vigente desde 11/01/2026: parcela entre R$ 1.621,00 (salário mínimo) e R$ 2.518,65, calculada sobre a média dos 3 últimos salários (80% até R$ 2.222,17; acima disso, R$ 1.777,74 + 50% do excedente). São 3 a 5 parcelas conforme o pedido e os meses trabalhados nos últimos 36. Peça do 7º ao 120º dia após a dispensa.",
+ t_plr:"PLR líquida", d_plr:"Imposto de renda da participação nos lucros, pela tabela própria.",
+ f_plr:"Lei nº 10.101/2000, art. 3º: a PLR tem tributação exclusiva, sem INSS. Tabela vigente em 2026 (desde maio/2025): isenta até R$ 8.214,40 no ano; acima, alíquotas de 7,5% a 27,5% com parcela a deduzir. Se já recebeu PLR no ano, o imposto é recalculado sobre o total e desconta o que já foi retido.",
+ t_cltpj:"CLT x PJ", d_cltpj:"Compare o pacote anual inteiro: salário, 13º, férias, FGTS contra o faturamento PJ.",
+ f_cltpj:"CLT: líquido mensal pelas tabelas de 2026 + 13º + 1/3 de férias + FGTS de 8% no ano. PJ (Simples Nacional): faturamento − DAS − INSS de 11% sobre o pró-labore (teto R$ 8.475,55) − IRRF do pró-labore − contador. No Anexo III o DAS começa em 6% quando o pró-labore é ≥ 28% do faturamento (Fator R); no Anexo V, em 15,5%. Ajuste a alíquota à sua realidade e confirme com um contador.",
+ t_juros:"Juros compostos", d_juros:"Crescimento com aportes mensais, ano a ano, com gráfico.",
+ f_juros:"Juros sobre juros: saldo × (1 + taxa mensal) + aporte, todo mês. A taxa anual é convertida para mensal pela equivalência (1 + taxa anual)^(1/12) − 1, do jeito que rende CDB, Tesouro e fundos.",
+ t_financ:"Financiamento Price x SAC", d_financ:"Parcela, total pago e juros nos dois sistemas, lado a lado.",
+ f_financ:"Price: parcela fixa = P × i ÷ (1 − (1+i)^−n). SAC: amortização fixa = P ÷ n, parcela começa maior e cai. A taxa anual vira mensal por (1 + taxa anual)^(1/12) − 1. Não inclui seguros, taxas do banco nem correção (TR/IPCA).",
+ t_combustivel:"Etanol x gasolina", d_combustivel:"Qual compensa hoje, pela regra dos 70% ou pelo consumo real do seu carro.",
+ f_combustivel:"Etanol rende menos por litro: compensa se custar até ~70% do preço da gasolina. Com o consumo real do seu carro (km/l em cada combustível), o limite vira consumo no etanol ÷ consumo na gasolina — e a conta certa é custo por km rodado.",
+ t_desconto:"Desconto e preço final", d_desconto:"Preço com desconto, economia e também o caminho inverso.",
+ f_desconto:"Preço final = preço × (1 − desconto). No modo inverso, desconto % = (preço cheio − preço pago) ÷ preço cheio. No aumento, preço final = preço × (1 + aumento).",
+ t_porcentagem:"Porcentagem e regra de três", d_porcentagem:"% de um valor, variação percentual e regra de três simples.",
+ f_porcentagem:"Porcentagem é fração de 100: x% de V = V × x ÷ 100. Regra de três: se A está para B, então C está para X = B × C ÷ A.",
+ /* fields */
+ l_salario_bruto:"Salário bruto mensal (R$)", l_salario_dep:"Dependentes no IR", l_salario_outros:"Outros descontos do mês (R$) — vale-transporte, plano de saúde…",
+ l_rescisao_salario:"Salário mensal (R$)", l_rescisao_admissao:"Data de admissão", l_rescisao_desligamento:"Data do desligamento",
+ l_rescisao_tipo:"Tipo de desligamento", l_rescisao_aviso:"Aviso prévio", l_rescisao_vencidas:"Períodos de férias vencidas (não tiradas)",
+ l_rescisao_fgts:"Saldo do FGTS (R$) — deixe 0 para estimar",
+ o_rescisao_tipo_sem:"Demissão sem justa causa", o_rescisao_tipo_pedido:"Pedido de demissão",
+ o_rescisao_tipo_acordo:"Acordo entre as partes (art. 484-A)", o_rescisao_tipo_justa:"Demissão por justa causa",
+ o_rescisao_aviso_indenizado:"Indenizado (empresa paga sem trabalhar)", o_rescisao_aviso_trabalhado:"Trabalhado",
+ o_rescisao_aviso_nao:"Não cumprido pelo empregado (desconto)",
+ l_ferias_salario:"Salário mensal (R$)", l_ferias_dias:"Dias de férias", l_ferias_abono:"Dias vendidos (abono, máx. 10)", l_ferias_dep:"Dependentes no IR",
+ l_decimo_salario:"Salário mensal (R$)", l_decimo_meses:"Meses trabalhados no ano", l_decimo_dep:"Dependentes no IR",
+ l_horas_salario:"Salário mensal (R$)", l_horas_jornada:"Horas mensais da jornada", l_horas_h50:"Horas extras a 50%",
+ l_horas_h100:"Horas extras a 100%", l_horas_noturnas:"Horas noturnas (adicional)", l_horas_pctNoturno:"Adicional noturno (%)",
+ l_horas_dsr:"Incluir reflexo no DSR", l_horas_uteis:"Dias úteis no mês", l_horas_descanso:"Dias de descanso no mês",
+ l_seguro_s1:"Último salário (R$)", l_seguro_s2:"Penúltimo salário (R$)", l_seguro_s3:"Antepenúltimo salário (R$)",
+ l_seguro_pedido:"Qual pedido é este?", l_seguro_meses:"Meses trabalhados nos últimos 36 meses",
+ o_seguro_pedido_1:"1º pedido", o_seguro_pedido_2:"2º pedido", o_seguro_pedido_3:"3º pedido em diante",
+ l_plr_valor:"PLR que vai receber agora (R$)", l_plr_anterior:"PLR já recebida neste ano (R$)",
+ l_cltpj_clt:"Salário bruto CLT (R$/mês)", l_cltpj_pj:"Faturamento PJ (R$/mês)", l_cltpj_dep:"Dependentes no IR",
+ l_cltpj_beneficios:"Benefícios CLT (R$/mês) — VR, VA, plano…", l_cltpj_das:"Alíquota efetiva do DAS (%)",
+ l_cltpj_prolabore:"Pró-labore (R$/mês) — 0 = 28% do faturamento", l_cltpj_contador:"Contador (R$/mês)",
+ l_juros_inicial:"Valor inicial (R$)", l_juros_aporte:"Aporte mensal (R$)", l_juros_taxa:"Taxa de juros (% ao ano)", l_juros_anos:"Período (anos)",
+ l_financ_valor:"Valor financiado (R$)", l_financ_taxa:"Taxa de juros (% ao ano)", l_financ_meses:"Prazo (meses)",
+ l_combustivel_etanol:"Preço do etanol (R$/litro)", l_combustivel_gasolina:"Preço da gasolina (R$/litro)",
+ l_combustivel_consE:"Consumo no etanol (km/l) — opcional", l_combustivel_consG:"Consumo na gasolina (km/l) — opcional",
+ l_desconto_modo:"O que você quer calcular?", l_desconto_preco:"Preço (R$)", l_desconto_pct:"Percentual (%)", l_desconto_final:"Preço pago / final (R$)",
+ o_desconto_modo_aplicar:"Aplicar desconto", o_desconto_modo_descobrir:"Descobrir o desconto %", o_desconto_modo_aumento:"Aplicar aumento",
+ l_porcentagem_modo:"Tipo de conta", l_porcentagem_a:"Valor A", l_porcentagem_b:"Valor B", l_porcentagem_c:"Valor C (regra de três)",
+ o_porcentagem_modo_de:"Quanto é A% de B?", o_porcentagem_modo_qual:"A é quantos % de B?",
+ o_porcentagem_modo_var:"Variação de A para B (%)", o_porcentagem_modo_regra:"Regra de três: A → B, C → ?",
+ /* result labels */
+ r_net:"Salário líquido", r_gross:"Salário bruto", r_inss:"Desconto do INSS", r_irrf:"Imposto de renda (IRRF)",
+ r_irBase:"Base de cálculo do IR", r_irDed:"Dedução usada no IR", r_irTable:"IR pela tabela", r_irReducer:"Redutor Lei 15.270/2025",
+ r_other:"Outros descontos", r_effRate:"Desconto total sobre o bruto", r_slice:"Faixa",
+ r_simplified:"desconto simplificado", r_legal:"INSS + dependentes",
+ r_severanceTotal:"Total estimado a receber", r_balance:"Saldo de salário", r_notice:"Aviso prévio indenizado",
+ r_noticeDays:"Dias de aviso prévio", r_thirteenthProp:"13º proporcional", r_vacationProp:"Férias proporcionais + 1/3",
+ r_vacationOverdue:"Férias vencidas + 1/3", r_fgtsBalance:"Saldo do FGTS", r_fgtsFine:"Multa do FGTS",
+ r_verbas:"Verbas rescisórias (brutas)", r_fgtsTotal:"FGTS + multa (saque)", r_monthsWorked:"Tempo de empresa",
+ r_noticeDiscount:"Desconto do aviso não cumprido", r_years:"anos", r_months:"meses", r_days:"dias",
+ r_vacationTotal:"Total líquido das férias", r_vacationPay:"Salário das férias", r_third:"1/3 constitucional",
+ r_abono:"Abono (dias vendidos) + 1/3", r_vacationGross:"Total bruto",
+ r_thirteenthTotal:"13º líquido total", r_thirteenthGross:"13º bruto", r_first:"1ª parcela (sem desconto)", r_second:"2ª parcela",
+ r_overtimeTotal:"Total de horas extras", r_hourValue:"Valor da hora normal", r_h50:"Extras a 50%", r_h100:"Extras a 100%",
+ r_night:"Adicional noturno", r_dsr:"Reflexo no DSR", r_salaryPlus:"Salário + extras (bruto)",
+ r_insuranceTotal:"Total do seguro-desemprego", r_installment:"Valor de cada parcela", r_installments:"Número de parcelas",
+ r_avgSalary:"Média dos 3 últimos salários", r_noRight:"Sem direito com esses meses de trabalho",
+ r_plrNet:"PLR líquida", r_plrGross:"PLR bruta (total do ano)", r_plrTax:"Imposto de renda da PLR", r_plrRate:"Alíquota aplicada",
+ r_cltAnnual:"Pacote CLT no ano", r_pjAnnual:"PJ líquido no ano", r_cltMonthly:"CLT líquido mensal (salário)",
+ r_cltExtra:"13º + férias + FGTS no ano", r_benefitsYear:"Benefícios no ano", r_pjMonthly:"PJ líquido mensal",
+ r_das:"DAS (Simples Nacional)", r_prolabore:"Pró-labore", r_inssPro:"INSS sobre o pró-labore", r_irPro:"IRRF sobre o pró-labore",
+ r_accountant:"Contador", r_breakeven:"Faturamento PJ para empatar com o CLT", r_reserve:"Reserva mensal sugerida (13º/férias/FGTS)",
+ r_diff:"Diferença no ano (PJ − CLT)",
+ r_finalAmount:"Valor final", r_invested:"Total investido", r_interestEarned:"Juros ganhos", r_monthlyRate:"Taxa mensal equivalente",
+ r_year:"Ano", r_contributed:"Investido acumulado", r_balanceCol:"Saldo",
+ r_pricePay:"Parcela Price (fixa)", r_sacFirst:"1ª parcela SAC", r_sacLast:"Última parcela SAC",
+ r_priceInterest:"Juros totais — Price", r_sacInterest:"Juros totais — SAC", r_priceTotal:"Total pago — Price", r_sacTotal:"Total pago — SAC",
+ r_saving:"Economia do SAC em juros",
+ r_fuelVerdictE:"Etanol compensa", r_fuelVerdictG:"Gasolina compensa", r_ratio:"Etanol custa (do preço da gasolina)",
+ r_threshold:"Limite para o etanol compensar", r_costKmE:"Custo por km — etanol", r_costKmG:"Custo por km — gasolina",
+ r_breakevenPrice:"Preço máximo do etanol para empatar", r_save1000:"Economia a cada 1.000 km",
+ r_finalPrice:"Preço final", r_saved:"Você economiza", r_discountPct:"Desconto", r_increase:"Aumento em R$",
+ r_result:"Resultado",
+ n_taxFree:"IR zerado pelo redutor da Lei nº 15.270/2025 (salário até R$ 5.000).",
+ n_tables2026:"Tabelas de 2026: INSS (Portaria MPS/MF nº 13/2026, teto R$ 8.475,55) e IRRF mensal com redutor da Lei nº 15.270/2025.",
+ n_sevGross:"Valores brutos: INSS e IRRF incidem sobre saldo de salário e 13º; aviso indenizado, férias e multa do FGTS têm regras próprias de isenção. O FGTS é sacado na Caixa, separado das verbas.",
+ n_sevEstimate:"Saldo do FGTS estimado como 8% do salário por mês trabalhado, sem correção monetária. Informe o saldo real do extrato para a multa exata.",
+ n_sevJusta:"Na justa causa: sem aviso prévio, sem 13º proporcional, sem férias proporcionais e sem multa/saque do FGTS.",
+ n_sevAcordo:"No acordo (art. 484-A): aviso indenizado e multa do FGTS pela metade, saque de até 80% do FGTS e sem seguro-desemprego.",
+ n_vacAbono:"Abono pecuniário não sofre INSS nem IRRF.",
+ n_thirteenth:"A 1ª parcela cai até 30/11 e a 2ª até 20/12. INSS e IRRF são descontados só na 2ª.",
+ n_overtime:"A hora noturna reduzida (52min30s) e percentuais de convenção coletiva não estão incluídos.",
+ n_insurance:"Precisa ter sido demitido sem justa causa, estar sem emprego e sem renda própria suficiente. Peça do 7º ao 120º dia após a dispensa, no app Carteira de Trabalho Digital ou no gov.br.",
+ n_plr:"PLR não tem desconto de INSS nem de FGTS — só o imposto de renda da tabela própria, retido na fonte.",
+ n_cltpj:"PJ não tem 13º, férias pagas, FGTS nem seguro-desemprego: a reserva mensal sugerida repõe 13º, 1/3 de férias e FGTS por conta própria. Benefícios, estabilidade e risco de ficar sem contrato também entram na decisão.",
+ n_interest:"Simulação sem impostos (IR sobre rendimentos) nem taxas. Rentabilidade passada não garante rentabilidade futura.",
+ n_financ:"Sem seguros (MIP/DFI), taxas administrativas nem correção monetária — no financiamento imobiliário real, a parcela final é maior.",
+ n_fuelRule:"Sem consumo informado, vale a regra dos 70%. Informe o km/l do seu carro para a conta exata.",
+ n_invalid:"Confira os valores: algo está zerado ou fora do intervalo válido.",
+ memoTitle:"Memória de cálculo — BambuCalc"
+},
+en:{
+ tagline:"Brazil calculators", badge:"Official 2026 tables · INSS, income tax & unemployment insurance",
+ heroTitle:"What actually lands in your pocket, <em>no fine print</em>.",
+ heroSub:"Net salary, severance, vacation, 13th salary, CLT vs PJ and everyday finance — with every calculation shown step by step, free and with no sign-up. Everything runs in your browser: no value leaves this page.",
+ searchPh:"Search calculators… (e.g. severance, interest, ethanol)",
+ cat_all:"All", cat_work:"CLT employment", cat_fin:"Finance", cat_day:"Everyday",
+ back:"All calculators", howTitle:"How the calculation works",
+ inputsTitle:"Your numbers", resultTitle:"Result and step by step",
+ example:"Fill with an example", copy:"Copy result", whatsapp:"Send on WhatsApp",
+ download:"Download calculation memo", copied:"Result copied!",
+ noResults:"No calculator found for that search.",
+ disclaimer:"⚠️ An estimate for checking and planning — it does not replace HR, an accountant or a labor lawyer. Collective agreements, variable pay and company-specific deductions can change the final amount. Labor rules shown are Brazil's (CLT).",
+ sources:"Official sources for the 2026 tables:",
+ footerNote:"BambuCalc · Free calculators using Brazil's rules. Amounts in Brazilian reais (R$), in Brazilian number format.",
+ brNote:"Note: these are Brazilian labor rules (CLT), INSS and income-tax tables for 2026.",
+ t_salario:"Net salary (CLT)", d_salario:"2026 INSS and income tax, with the exemption up to R$ 5.000 and the reducer up to R$ 7.350.",
+ f_salario:"Progressive INSS per bracket (Ordinance MPS/MF 13/2026: 7.5% up to R$ 1.621,00; 9% up to R$ 2.902,84; 12% up to R$ 4.354,27; 14% up to the R$ 8.475,55 cap). Income tax (IRRF) by the 2026 monthly table, using the larger deduction between INSS + R$ 189,59 per dependent and the R$ 607,20 simplified discount. Law 15,270/2025 zeroes tax up to R$ 5.000/month and reduces it up to R$ 7.350 (reducer = 978.62 − 0.133145 × salary).",
+ t_rescisao:"Severance pay", d_rescisao:"Salary balance, notice period, 13th salary, vacation, FGTS and the 40% fine.",
+ f_rescisao:"CLT amounts: salary balance (days in the month ÷ 30), notice of 30 days + 3 per full year (max 90, Law 12,506/2011), proportional 13th salary and vacation by months with a fraction ≥ 15 days, overdue vacation + 1/3, and the 40% FGTS fine on dismissal without cause (20% in a mutual agreement, art. 484-A). Gross amounts, before INSS/income tax on taxable items.",
+ t_ferias:"Vacation + 1/3", d_ferias:"What you receive on vacation, with optional selling of days (abono).",
+ f_ferias:"Constitution art. 7, XVII: pay for vacation days + the constitutional 1/3 bonus. Selling up to 10 days is the abono pecuniário (CLT art. 143), also with 1/3 and exempt from INSS/income tax. INSS and income tax apply to vacation + 1/3 under the 2026 tables.",
+ t_decimo:"13th salary", d_decimo:"First and second installments, with INSS and income tax already deducted.",
+ f_decimo:"Law 4,090/1962: 1/12 of salary per month worked (a fraction ≥ 15 days counts). The 1st installment is half, with no deductions; INSS and income tax fall on the total in the 2nd installment, under the 2026 tables and the Law 15,270/2025 reducer.",
+ t_horas:"Overtime", d_horas:"50% and 100% overtime, night premium and paid-rest reflection (DSR).",
+ f_horas:"CLT art. 59: overtime is worth at least +50% (weekdays) and +100% (Sundays/holidays, per collective agreement). Night premium of 20% on the hour (art. 73). The paid weekly rest (DSR) reflection is overtime ÷ working days × rest days.",
+ t_seguro:"Unemployment insurance", d_seguro:"How many installments and how much per month, under the 2026 table.",
+ f_seguro:"Law 7,998/1990 and the Ministry of Labor table in force since Jan 11, 2026: installments between R$ 1.621,00 (minimum wage) and R$ 2.518,65, based on the average of the last 3 salaries (80% up to R$ 2.222,17; above that, R$ 1.777,74 + 50% of the excess). 3 to 5 installments depending on the claim number and months worked in the last 36. Apply from day 7 to day 120 after dismissal.",
+ t_plr:"Net profit sharing (PLR)", d_plr:"Income tax on profit sharing, under its own table.",
+ f_plr:"Law 10,101/2000, art. 3: PLR has exclusive taxation, with no INSS. Table in force in 2026 (since May 2025): exempt up to R$ 8.214,40 per year; above that, rates from 7.5% to 27.5% with an amount to deduct. If you already received PLR this year, tax is recalculated on the total minus what was already withheld.",
+ t_cltpj:"CLT vs PJ (employee vs contractor)", d_cltpj:"Compare the whole yearly package: salary, 13th, vacation, FGTS against contractor billing.",
+ f_cltpj:"CLT: monthly net under the 2026 tables + 13th salary + vacation 1/3 + 8% FGTS over the year. PJ (Simples Nacional): billing − DAS − 11% INSS on the pro-labore (cap R$ 8.475,55) − income tax on the pro-labore − accountant. In Annex III the DAS starts at 6% when pro-labore is ≥ 28% of billing (Factor R); in Annex V, at 15.5%. Adjust the rate to your reality and confirm with an accountant.",
+ t_juros:"Compound interest", d_juros:"Growth with monthly contributions, year by year, with a chart.",
+ f_juros:"Interest on interest: balance × (1 + monthly rate) + contribution, every month. The yearly rate is converted to monthly by the equivalence (1 + yearly rate)^(1/12) − 1, the way CDBs, Treasury bonds and funds actually yield.",
+ t_financ:"Loan: Price vs SAC", d_financ:"Installment, total paid and interest under both systems, side by side.",
+ f_financ:"Price: fixed installment = P × i ÷ (1 − (1+i)^−n). SAC: fixed amortization = P ÷ n, installment starts higher and falls. The yearly rate becomes monthly via (1 + yearly rate)^(1/12) − 1. Insurance, bank fees and indexation (TR/IPCA) are not included.",
+ t_combustivel:"Ethanol vs gasoline", d_combustivel:"Which fuel pays off today, by the 70% rule or your car's real consumption.",
+ f_combustivel:"Ethanol yields less per liter: it pays off if it costs up to ~70% of the gasoline price. With your car's real consumption (km/l on each fuel), the threshold becomes ethanol consumption ÷ gasoline consumption — and the right measure is cost per km driven.",
+ t_desconto:"Discount and final price", d_desconto:"Price with discount, savings, and the reverse path too.",
+ f_desconto:"Final price = price × (1 − discount). In reverse mode, discount % = (full price − price paid) ÷ full price. For an increase, final price = price × (1 + increase).",
+ t_porcentagem:"Percentages and rule of three", d_porcentagem:"% of a value, percentage change and simple rule of three.",
+ f_porcentagem:"A percentage is a fraction of 100: x% of V = V × x ÷ 100. Rule of three: if A is to B, then C is to X = B × C ÷ A.",
+ l_salario_bruto:"Gross monthly salary (R$)", l_salario_dep:"Dependents for income tax", l_salario_outros:"Other monthly deductions (R$) — transport, health plan…",
+ l_rescisao_salario:"Monthly salary (R$)", l_rescisao_admissao:"Hiring date", l_rescisao_desligamento:"Termination date",
+ l_rescisao_tipo:"Termination type", l_rescisao_aviso:"Notice period", l_rescisao_vencidas:"Overdue vacation periods (not taken)",
+ l_rescisao_fgts:"FGTS balance (R$) — leave 0 to estimate",
+ o_rescisao_tipo_sem:"Dismissal without cause", o_rescisao_tipo_pedido:"Resignation",
+ o_rescisao_tipo_acordo:"Mutual agreement (art. 484-A)", o_rescisao_tipo_justa:"Dismissal for cause",
+ o_rescisao_aviso_indenizado:"Indemnified (paid, not worked)", o_rescisao_aviso_trabalhado:"Worked",
+ o_rescisao_aviso_nao:"Not worked by the employee (deduction)",
+ l_ferias_salario:"Monthly salary (R$)", l_ferias_dias:"Vacation days", l_ferias_abono:"Days sold (abono, max 10)", l_ferias_dep:"Dependents for income tax",
+ l_decimo_salario:"Monthly salary (R$)", l_decimo_meses:"Months worked this year", l_decimo_dep:"Dependents for income tax",
+ l_horas_salario:"Monthly salary (R$)", l_horas_jornada:"Monthly working hours", l_horas_h50:"Overtime hours at 50%",
+ l_horas_h100:"Overtime hours at 100%", l_horas_noturnas:"Night hours (premium)", l_horas_pctNoturno:"Night premium (%)",
+ l_horas_dsr:"Include paid-rest (DSR) reflection", l_horas_uteis:"Working days in the month", l_horas_descanso:"Rest days in the month",
+ l_seguro_s1:"Last salary (R$)", l_seguro_s2:"Second-to-last salary (R$)", l_seguro_s3:"Third-to-last salary (R$)",
+ l_seguro_pedido:"Which claim is this?", l_seguro_meses:"Months worked in the last 36 months",
+ o_seguro_pedido_1:"1st claim", o_seguro_pedido_2:"2nd claim", o_seguro_pedido_3:"3rd claim onwards",
+ l_plr_valor:"PLR you are about to receive (R$)", l_plr_anterior:"PLR already received this year (R$)",
+ l_cltpj_clt:"CLT gross salary (R$/month)", l_cltpj_pj:"PJ billing (R$/month)", l_cltpj_dep:"Dependents for income tax",
+ l_cltpj_beneficios:"CLT benefits (R$/month) — meal vouchers, health…", l_cltpj_das:"Effective DAS rate (%)",
+ l_cltpj_prolabore:"Pro-labore (R$/month) — 0 = 28% of billing", l_cltpj_contador:"Accountant (R$/month)",
+ l_juros_inicial:"Initial amount (R$)", l_juros_aporte:"Monthly contribution (R$)", l_juros_taxa:"Interest rate (% per year)", l_juros_anos:"Period (years)",
+ l_financ_valor:"Amount financed (R$)", l_financ_taxa:"Interest rate (% per year)", l_financ_meses:"Term (months)",
+ l_combustivel_etanol:"Ethanol price (R$/liter)", l_combustivel_gasolina:"Gasoline price (R$/liter)",
+ l_combustivel_consE:"Consumption on ethanol (km/l) — optional", l_combustivel_consG:"Consumption on gasoline (km/l) — optional",
+ l_desconto_modo:"What do you want to calculate?", l_desconto_preco:"Price (R$)", l_desconto_pct:"Percentage (%)", l_desconto_final:"Price paid / final (R$)",
+ o_desconto_modo_aplicar:"Apply a discount", o_desconto_modo_descobrir:"Find the discount %", o_desconto_modo_aumento:"Apply an increase",
+ l_porcentagem_modo:"Type of calculation", l_porcentagem_a:"Value A", l_porcentagem_b:"Value B", l_porcentagem_c:"Value C (rule of three)",
+ o_porcentagem_modo_de:"What is A% of B?", o_porcentagem_modo_qual:"A is what % of B?",
+ o_porcentagem_modo_var:"Change from A to B (%)", o_porcentagem_modo_regra:"Rule of three: A → B, C → ?",
+ r_net:"Net salary", r_gross:"Gross salary", r_inss:"INSS deduction", r_irrf:"Income tax (IRRF)",
+ r_irBase:"Income-tax base", r_irDed:"Deduction used for income tax", r_irTable:"Tax by the table", r_irReducer:"Law 15,270/2025 reducer",
+ r_other:"Other deductions", r_effRate:"Total deduction over gross", r_slice:"Bracket",
+ r_simplified:"simplified discount", r_legal:"INSS + dependents",
+ r_severanceTotal:"Estimated total to receive", r_balance:"Salary balance", r_notice:"Indemnified notice period",
+ r_noticeDays:"Notice-period days", r_thirteenthProp:"Proportional 13th salary", r_vacationProp:"Proportional vacation + 1/3",
+ r_vacationOverdue:"Overdue vacation + 1/3", r_fgtsBalance:"FGTS balance", r_fgtsFine:"FGTS fine",
+ r_verbas:"Severance amounts (gross)", r_fgtsTotal:"FGTS + fine (withdrawal)", r_monthsWorked:"Time at the company",
+ r_noticeDiscount:"Deduction for unworked notice", r_years:"years", r_months:"months", r_days:"days",
+ r_vacationTotal:"Total net vacation pay", r_vacationPay:"Vacation salary", r_third:"Constitutional 1/3 bonus",
+ r_abono:"Abono (sold days) + 1/3", r_vacationGross:"Gross total",
+ r_thirteenthTotal:"Total net 13th salary", r_thirteenthGross:"Gross 13th salary", r_first:"1st installment (no deductions)", r_second:"2nd installment",
+ r_overtimeTotal:"Total overtime", r_hourValue:"Normal hourly rate", r_h50:"Overtime at 50%", r_h100:"Overtime at 100%",
+ r_night:"Night premium", r_dsr:"Paid-rest (DSR) reflection", r_salaryPlus:"Salary + overtime (gross)",
+ r_insuranceTotal:"Total unemployment insurance", r_installment:"Amount of each installment", r_installments:"Number of installments",
+ r_avgSalary:"Average of the last 3 salaries", r_noRight:"No entitlement with those months of work",
+ r_plrNet:"Net PLR", r_plrGross:"Gross PLR (year total)", r_plrTax:"Income tax on PLR", r_plrRate:"Rate applied",
+ r_cltAnnual:"CLT package per year", r_pjAnnual:"PJ net per year", r_cltMonthly:"CLT monthly net (salary)",
+ r_cltExtra:"13th + vacation + FGTS per year", r_benefitsYear:"Benefits per year", r_pjMonthly:"PJ monthly net",
+ r_das:"DAS (Simples Nacional)", r_prolabore:"Pro-labore", r_inssPro:"INSS on the pro-labore", r_irPro:"Income tax on the pro-labore",
+ r_accountant:"Accountant", r_breakeven:"PJ billing to break even with CLT", r_reserve:"Suggested monthly reserve (13th/vacation/FGTS)",
+ r_diff:"Difference per year (PJ − CLT)",
+ r_finalAmount:"Final amount", r_invested:"Total invested", r_interestEarned:"Interest earned", r_monthlyRate:"Equivalent monthly rate",
+ r_year:"Year", r_contributed:"Cumulative invested", r_balanceCol:"Balance",
+ r_pricePay:"Price installment (fixed)", r_sacFirst:"1st SAC installment", r_sacLast:"Last SAC installment",
+ r_priceInterest:"Total interest — Price", r_sacInterest:"Total interest — SAC", r_priceTotal:"Total paid — Price", r_sacTotal:"Total paid — SAC",
+ r_saving:"SAC savings in interest",
+ r_fuelVerdictE:"Ethanol pays off", r_fuelVerdictG:"Gasoline pays off", r_ratio:"Ethanol costs (of the gasoline price)",
+ r_threshold:"Threshold for ethanol to pay off", r_costKmE:"Cost per km — ethanol", r_costKmG:"Cost per km — gasoline",
+ r_breakevenPrice:"Maximum ethanol price to break even", r_save1000:"Savings per 1,000 km",
+ r_finalPrice:"Final price", r_saved:"You save", r_discountPct:"Discount", r_increase:"Increase in R$",
+ r_result:"Result",
+ n_taxFree:"Income tax zeroed by the Law 15,270/2025 reducer (salary up to R$ 5.000).",
+ n_tables2026:"2026 tables: INSS (Ordinance MPS/MF 13/2026, cap R$ 8.475,55) and monthly income tax with the Law 15,270/2025 reducer.",
+ n_sevGross:"Gross amounts: INSS and income tax apply to the salary balance and 13th salary; indemnified notice, vacation and the FGTS fine have their own exemption rules. FGTS is withdrawn at Caixa, separately from severance.",
+ n_sevEstimate:"FGTS balance estimated as 8% of salary per month worked, with no monetary correction. Enter the real statement balance for the exact fine.",
+ n_sevJusta:"For cause: no notice period, no proportional 13th, no proportional vacation and no FGTS fine/withdrawal.",
+ n_sevAcordo:"Mutual agreement (art. 484-A): indemnified notice and FGTS fine halved, withdrawal of up to 80% of FGTS and no unemployment insurance.",
+ n_vacAbono:"The abono pecuniário is exempt from INSS and income tax.",
+ n_thirteenth:"The 1st installment lands by Nov 30 and the 2nd by Dec 20. INSS and income tax are deducted only from the 2nd.",
+ n_overtime:"The reduced night hour (52min30s) and collective-agreement percentages are not included.",
+ n_insurance:"You must have been dismissed without cause, be unemployed and have no sufficient income of your own. Apply from day 7 to day 120 after dismissal, in the Carteira de Trabalho Digital app or on gov.br.",
+ n_plr:"PLR has no INSS or FGTS deduction — only income tax under its own table, withheld at source.",
+ n_cltpj:"PJ has no 13th salary, paid vacation, FGTS or unemployment insurance: the suggested monthly reserve replaces 13th, vacation 1/3 and FGTS on your own. Benefits, job stability and the risk of losing the contract also belong in the decision.",
+ n_interest:"Simulation without taxes (income tax on earnings) or fees. Past returns do not guarantee future returns.",
+ n_financ:"Without insurance (MIP/DFI), administrative fees or indexation — in a real mortgage, the final installment is higher.",
+ n_fuelRule:"With no consumption entered, the 70% rule applies. Enter your car's km/l for the exact calculation.",
+ n_invalid:"Check the values: something is zero or outside the valid range.",
+ memoTitle:"Calculation memo — BambuCalc"
+},
+es:{
+ tagline:"Calculadoras de Brasil", badge:"Tablas oficiales de 2026 · INSS, impuesto a la renta y seguro de desempleo",
+ heroTitle:"Cuánto queda en tu bolsillo, <em>sin letra chica</em>.",
+ heroSub:"Salario neto, liquidación, vacaciones, aguinaldo (13º), CLT x PJ y finanzas del día a día — con el paso a paso de cada cuenta, gratis y sin registro. Todo corre en tu navegador: ningún valor sale de aquí.",
+ searchPh:"Buscar calculadora… (ej.: liquidación, intereses, etanol)",
+ cat_all:"Todas", cat_work:"Trabajo CLT", cat_fin:"Finanzas", cat_day:"Día a día",
+ back:"Todas las calculadoras", howTitle:"Cómo se hace la cuenta",
+ inputsTitle:"Tus valores", resultTitle:"Resultado y paso a paso",
+ example:"Completar con un ejemplo", copy:"Copiar resultado", whatsapp:"Enviar por WhatsApp",
+ download:"Descargar memoria de cálculo", copied:"¡Resultado copiado!",
+ noResults:"Ninguna calculadora encontrada para esa búsqueda.",
+ disclaimer:"⚠️ Estimación para revisar y planificar — no reemplaza a RR. HH., al contador ni a un abogado laboral. Los convenios colectivos, pagos variables y descuentos específicos de tu empresa pueden cambiar el valor final. Las reglas laborales mostradas son las de Brasil (CLT).",
+ sources:"Fuentes oficiales de las tablas de 2026:",
+ footerNote:"BambuCalc · Calculadoras gratuitas con las reglas de Brasil. Valores en reales (R$), con formato numérico brasileño.",
+ brNote:"Nota: son las reglas laborales de Brasil (CLT), con tablas de INSS e impuesto a la renta de 2026.",
+ t_salario:"Salario neto CLT", d_salario:"INSS e impuesto a la renta de 2026, con exención hasta R$ 5.000 y reductor hasta R$ 7.350.",
+ f_salario:"INSS progresivo por tramo (Ordenanza MPS/MF nº 13/2026: 7,5% hasta R$ 1.621,00; 9% hasta R$ 2.902,84; 12% hasta R$ 4.354,27; 14% hasta el tope de R$ 8.475,55). Impuesto a la renta (IRRF) por la tabla mensual de 2026, usando la mayor deducción entre INSS + R$ 189,59 por dependiente y el descuento simplificado de R$ 607,20. La Ley nº 15.270/2025 deja el impuesto en cero hasta R$ 5.000/mes y lo reduce hasta R$ 7.350 (reductor = 978,62 − 0,133145 × salario).",
+ t_rescisao:"Liquidación laboral", d_rescisao:"Saldo de salario, preaviso, 13º, vacaciones, FGTS y multa del 40%.",
+ f_rescisao:"Montos de la CLT: saldo de salario (días del mes ÷ 30), preaviso de 30 días + 3 por año completo (máx. 90, Ley nº 12.506/2011), 13º y vacaciones proporcionales por meses con fracción ≥ 15 días, vacaciones vencidas + 1/3, y multa del FGTS del 40% en el despido sin justa causa (20% en el acuerdo del art. 484-A). Valores brutos, antes de INSS/impuesto sobre los conceptos gravados.",
+ t_ferias:"Vacaciones + 1/3", d_ferias:"Cuánto recibes en vacaciones, con venta de días (abono) opcional.",
+ f_ferias:"Art. 7º, XVII de la Constitución: salario de los días de vacaciones + 1/3 constitucional. Vender hasta 10 días es el abono pecuniario (CLT, art. 143), también con 1/3 y sin descuento de INSS/impuesto. Sobre vacaciones + 1/3 inciden INSS e impuesto a la renta por las tablas de 2026.",
+ t_decimo:"13º salario (aguinaldo)", d_decimo:"Primera y segunda cuotas, ya con INSS e impuesto descontados.",
+ f_decimo:"Ley nº 4.090/1962: 1/12 del salario por mes trabajado (fracción ≥ 15 días cuenta). La 1ª cuota es la mitad, sin descuentos; INSS e impuesto inciden sobre el total en la 2ª cuota, con las tablas de 2026 y el reductor de la Ley nº 15.270/2025.",
+ t_horas:"Horas extras", d_horas:"Extras del 50% y 100%, adicional nocturno y reflejo en el descanso (DSR).",
+ f_horas:"CLT, art. 59: la hora extra vale al menos +50% (días hábiles) y +100% (domingos/feriados, según convenio). Adicional nocturno del 20% sobre la hora (art. 73). El reflejo en el descanso semanal remunerado (DSR) es extras ÷ días hábiles × días de descanso.",
+ t_seguro:"Seguro de desempleo", d_seguro:"Cuántas cuotas y cuánto cae por mes, según la tabla de 2026.",
+ f_seguro:"Ley nº 7.998/1990 y tabla del Ministerio de Trabajo vigente desde el 11/01/2026: cuota entre R$ 1.621,00 (salario mínimo) y R$ 2.518,65, calculada sobre el promedio de los 3 últimos salarios (80% hasta R$ 2.222,17; por encima, R$ 1.777,74 + 50% del excedente). Son de 3 a 5 cuotas según la solicitud y los meses trabajados en los últimos 36. Pídelo del día 7 al 120 tras el despido.",
+ t_plr:"PLR neta (participación en ganancias)", d_plr:"Impuesto a la renta de la participación en las ganancias, por su tabla propia.",
+ f_plr:"Ley nº 10.101/2000, art. 3º: la PLR tiene tributación exclusiva, sin INSS. Tabla vigente en 2026 (desde mayo/2025): exenta hasta R$ 8.214,40 al año; por encima, alícuotas del 7,5% al 27,5% con cuota a deducir. Si ya recibiste PLR en el año, el impuesto se recalcula sobre el total y se descuenta lo ya retenido.",
+ t_cltpj:"CLT x PJ (empleado vs contratista)", d_cltpj:"Compara el paquete anual completo: salario, 13º, vacaciones, FGTS contra la facturación PJ.",
+ f_cltpj:"CLT: neto mensual por las tablas de 2026 + 13º + 1/3 de vacaciones + FGTS del 8% en el año. PJ (Simples Nacional): facturación − DAS − INSS del 11% sobre el pró-labore (tope R$ 8.475,55) − impuesto del pró-labore − contador. En el Anexo III el DAS empieza en 6% cuando el pró-labore es ≥ 28% de la facturación (Factor R); en el Anexo V, en 15,5%. Ajusta la alícuota a tu realidad y confírmalo con un contador.",
+ t_juros:"Interés compuesto", d_juros:"Crecimiento con aportes mensuales, año a año, con gráfico.",
+ f_juros:"Interés sobre interés: saldo × (1 + tasa mensual) + aporte, cada mes. La tasa anual se convierte a mensual por la equivalencia (1 + tasa anual)^(1/12) − 1, como rinden realmente CDB, Tesoro y fondos.",
+ t_financ:"Financiamiento Price x SAC", d_financ:"Cuota, total pagado e intereses en los dos sistemas, lado a lado.",
+ f_financ:"Price: cuota fija = P × i ÷ (1 − (1+i)^−n). SAC: amortización fija = P ÷ n, la cuota empieza mayor y baja. La tasa anual pasa a mensual por (1 + tasa anual)^(1/12) − 1. No incluye seguros, cargos del banco ni corrección (TR/IPCA).",
+ t_combustivel:"Etanol x gasolina", d_combustivel:"Cuál conviene hoy, por la regla del 70% o por el consumo real de tu auto.",
+ f_combustivel:"El etanol rinde menos por litro: conviene si cuesta hasta ~70% del precio de la gasolina. Con el consumo real de tu auto (km/l en cada combustible), el límite pasa a ser consumo en etanol ÷ consumo en gasolina — y la cuenta correcta es el costo por km recorrido.",
+ t_desconto:"Descuento y precio final", d_desconto:"Precio con descuento, ahorro y también el camino inverso.",
+ f_desconto:"Precio final = precio × (1 − descuento). En el modo inverso, descuento % = (precio lleno − precio pagado) ÷ precio lleno. En el aumento, precio final = precio × (1 + aumento).",
+ t_porcentagem:"Porcentaje y regla de tres", d_porcentagem:"% de un valor, variación porcentual y regla de tres simple.",
+ f_porcentagem:"Un porcentaje es una fracción de 100: x% de V = V × x ÷ 100. Regla de tres: si A está para B, entonces C está para X = B × C ÷ A.",
+ l_salario_bruto:"Salario bruto mensual (R$)", l_salario_dep:"Dependientes en el impuesto", l_salario_outros:"Otros descuentos del mes (R$) — transporte, salud…",
+ l_rescisao_salario:"Salario mensual (R$)", l_rescisao_admissao:"Fecha de ingreso", l_rescisao_desligamento:"Fecha de salida",
+ l_rescisao_tipo:"Tipo de salida", l_rescisao_aviso:"Preaviso", l_rescisao_vencidas:"Períodos de vacaciones vencidas (no tomadas)",
+ l_rescisao_fgts:"Saldo del FGTS (R$) — deja 0 para estimar",
+ o_rescisao_tipo_sem:"Despido sin justa causa", o_rescisao_tipo_pedido:"Renuncia",
+ o_rescisao_tipo_acordo:"Acuerdo entre las partes (art. 484-A)", o_rescisao_tipo_justa:"Despido por justa causa",
+ o_rescisao_aviso_indenizado:"Indemnizado (se paga sin trabajar)", o_rescisao_aviso_trabalhado:"Trabajado",
+ o_rescisao_aviso_nao:"No cumplido por el empleado (descuento)",
+ l_ferias_salario:"Salario mensual (R$)", l_ferias_dias:"Días de vacaciones", l_ferias_abono:"Días vendidos (abono, máx. 10)", l_ferias_dep:"Dependientes en el impuesto",
+ l_decimo_salario:"Salario mensual (R$)", l_decimo_meses:"Meses trabajados en el año", l_decimo_dep:"Dependientes en el impuesto",
+ l_horas_salario:"Salario mensual (R$)", l_horas_jornada:"Horas mensuales de jornada", l_horas_h50:"Horas extras al 50%",
+ l_horas_h100:"Horas extras al 100%", l_horas_noturnas:"Horas nocturnas (adicional)", l_horas_pctNoturno:"Adicional nocturno (%)",
+ l_horas_dsr:"Incluir reflejo en el DSR", l_horas_uteis:"Días hábiles en el mes", l_horas_descanso:"Días de descanso en el mes",
+ l_seguro_s1:"Último salario (R$)", l_seguro_s2:"Penúltimo salario (R$)", l_seguro_s3:"Antepenúltimo salario (R$)",
+ l_seguro_pedido:"¿Qué solicitud es esta?", l_seguro_meses:"Meses trabajados en los últimos 36 meses",
+ o_seguro_pedido_1:"1ª solicitud", o_seguro_pedido_2:"2ª solicitud", o_seguro_pedido_3:"3ª solicitud en adelante",
+ l_plr_valor:"PLR que vas a recibir ahora (R$)", l_plr_anterior:"PLR ya recibida este año (R$)",
+ l_cltpj_clt:"Salario bruto CLT (R$/mes)", l_cltpj_pj:"Facturación PJ (R$/mes)", l_cltpj_dep:"Dependientes en el impuesto",
+ l_cltpj_beneficios:"Beneficios CLT (R$/mes) — vales, salud…", l_cltpj_das:"Alícuota efectiva del DAS (%)",
+ l_cltpj_prolabore:"Pró-labore (R$/mes) — 0 = 28% de la facturación", l_cltpj_contador:"Contador (R$/mes)",
+ l_juros_inicial:"Valor inicial (R$)", l_juros_aporte:"Aporte mensual (R$)", l_juros_taxa:"Tasa de interés (% anual)", l_juros_anos:"Período (años)",
+ l_financ_valor:"Valor financiado (R$)", l_financ_taxa:"Tasa de interés (% anual)", l_financ_meses:"Plazo (meses)",
+ l_combustivel_etanol:"Precio del etanol (R$/litro)", l_combustivel_gasolina:"Precio de la gasolina (R$/litro)",
+ l_combustivel_consE:"Consumo en etanol (km/l) — opcional", l_combustivel_consG:"Consumo en gasolina (km/l) — opcional",
+ l_desconto_modo:"¿Qué quieres calcular?", l_desconto_preco:"Precio (R$)", l_desconto_pct:"Porcentaje (%)", l_desconto_final:"Precio pagado / final (R$)",
+ o_desconto_modo_aplicar:"Aplicar descuento", o_desconto_modo_descobrir:"Descubrir el descuento %", o_desconto_modo_aumento:"Aplicar aumento",
+ l_porcentagem_modo:"Tipo de cuenta", l_porcentagem_a:"Valor A", l_porcentagem_b:"Valor B", l_porcentagem_c:"Valor C (regla de tres)",
+ o_porcentagem_modo_de:"¿Cuánto es A% de B?", o_porcentagem_modo_qual:"A es ¿qué % de B?",
+ o_porcentagem_modo_var:"Variación de A a B (%)", o_porcentagem_modo_regra:"Regla de tres: A → B, C → ?",
+ r_net:"Salario neto", r_gross:"Salario bruto", r_inss:"Descuento del INSS", r_irrf:"Impuesto a la renta (IRRF)",
+ r_irBase:"Base de cálculo del impuesto", r_irDed:"Deducción usada en el impuesto", r_irTable:"Impuesto por la tabla", r_irReducer:"Reductor Ley 15.270/2025",
+ r_other:"Otros descuentos", r_effRate:"Descuento total sobre el bruto", r_slice:"Tramo",
+ r_simplified:"descuento simplificado", r_legal:"INSS + dependientes",
+ r_severanceTotal:"Total estimado a recibir", r_balance:"Saldo de salario", r_notice:"Preaviso indemnizado",
+ r_noticeDays:"Días de preaviso", r_thirteenthProp:"13º proporcional", r_vacationProp:"Vacaciones proporcionales + 1/3",
+ r_vacationOverdue:"Vacaciones vencidas + 1/3", r_fgtsBalance:"Saldo del FGTS", r_fgtsFine:"Multa del FGTS",
+ r_verbas:"Montos de la liquidación (brutos)", r_fgtsTotal:"FGTS + multa (retiro)", r_monthsWorked:"Tiempo en la empresa",
+ r_noticeDiscount:"Descuento del preaviso no cumplido", r_years:"años", r_months:"meses", r_days:"días",
+ r_vacationTotal:"Total neto de vacaciones", r_vacationPay:"Salario de vacaciones", r_third:"1/3 constitucional",
+ r_abono:"Abono (días vendidos) + 1/3", r_vacationGross:"Total bruto",
+ r_thirteenthTotal:"13º neto total", r_thirteenthGross:"13º bruto", r_first:"1ª cuota (sin descuentos)", r_second:"2ª cuota",
+ r_overtimeTotal:"Total de horas extras", r_hourValue:"Valor de la hora normal", r_h50:"Extras al 50%", r_h100:"Extras al 100%",
+ r_night:"Adicional nocturno", r_dsr:"Reflejo en el DSR", r_salaryPlus:"Salario + extras (bruto)",
+ r_insuranceTotal:"Total del seguro de desempleo", r_installment:"Valor de cada cuota", r_installments:"Número de cuotas",
+ r_avgSalary:"Promedio de los 3 últimos salarios", r_noRight:"Sin derecho con esos meses de trabajo",
+ r_plrNet:"PLR neta", r_plrGross:"PLR bruta (total del año)", r_plrTax:"Impuesto a la renta de la PLR", r_plrRate:"Alícuota aplicada",
+ r_cltAnnual:"Paquete CLT al año", r_pjAnnual:"PJ neto al año", r_cltMonthly:"CLT neto mensual (salario)",
+ r_cltExtra:"13º + vacaciones + FGTS al año", r_benefitsYear:"Beneficios al año", r_pjMonthly:"PJ neto mensual",
+ r_das:"DAS (Simples Nacional)", r_prolabore:"Pró-labore", r_inssPro:"INSS sobre el pró-labore", r_irPro:"Impuesto sobre el pró-labore",
+ r_accountant:"Contador", r_breakeven:"Facturación PJ para empatar con el CLT", r_reserve:"Reserva mensual sugerida (13º/vacaciones/FGTS)",
+ r_diff:"Diferencia al año (PJ − CLT)",
+ r_finalAmount:"Valor final", r_invested:"Total invertido", r_interestEarned:"Intereses ganados", r_monthlyRate:"Tasa mensual equivalente",
+ r_year:"Año", r_contributed:"Invertido acumulado", r_balanceCol:"Saldo",
+ r_pricePay:"Cuota Price (fija)", r_sacFirst:"1ª cuota SAC", r_sacLast:"Última cuota SAC",
+ r_priceInterest:"Intereses totales — Price", r_sacInterest:"Intereses totales — SAC", r_priceTotal:"Total pagado — Price", r_sacTotal:"Total pagado — SAC",
+ r_saving:"Ahorro del SAC en intereses",
+ r_fuelVerdictE:"El etanol conviene", r_fuelVerdictG:"La gasolina conviene", r_ratio:"El etanol cuesta (del precio de la gasolina)",
+ r_threshold:"Límite para que el etanol convenga", r_costKmE:"Costo por km — etanol", r_costKmG:"Costo por km — gasolina",
+ r_breakevenPrice:"Precio máximo del etanol para empatar", r_save1000:"Ahorro cada 1.000 km",
+ r_finalPrice:"Precio final", r_saved:"Ahorras", r_discountPct:"Descuento", r_increase:"Aumento en R$",
+ r_result:"Resultado",
+ n_taxFree:"Impuesto en cero por el reductor de la Ley nº 15.270/2025 (salario hasta R$ 5.000).",
+ n_tables2026:"Tablas de 2026: INSS (Ordenanza MPS/MF nº 13/2026, tope R$ 8.475,55) e impuesto mensual con reductor de la Ley nº 15.270/2025.",
+ n_sevGross:"Valores brutos: INSS e impuesto inciden sobre el saldo de salario y el 13º; preaviso indemnizado, vacaciones y multa del FGTS tienen reglas propias de exención. El FGTS se retira en Caixa, separado de la liquidación.",
+ n_sevEstimate:"Saldo del FGTS estimado como 8% del salario por mes trabajado, sin corrección monetaria. Informa el saldo real del extracto para la multa exacta.",
+ n_sevJusta:"En la justa causa: sin preaviso, sin 13º proporcional, sin vacaciones proporcionales y sin multa/retiro del FGTS.",
+ n_sevAcordo:"En el acuerdo (art. 484-A): preaviso indemnizado y multa del FGTS por la mitad, retiro de hasta 80% del FGTS y sin seguro de desempleo.",
+ n_vacAbono:"El abono pecuniario no sufre INSS ni impuesto a la renta.",
+ n_thirteenth:"La 1ª cuota cae hasta el 30/11 y la 2ª hasta el 20/12. INSS e impuesto se descuentan solo en la 2ª.",
+ n_overtime:"La hora nocturna reducida (52min30s) y los porcentajes de convenio colectivo no están incluidos.",
+ n_insurance:"Debes haber sido despedido sin justa causa, estar sin empleo y sin ingreso propio suficiente. Pídelo del día 7 al 120 tras el despido, en la app Carteira de Trabalho Digital o en gov.br.",
+ n_plr:"La PLR no tiene descuento de INSS ni de FGTS — solo el impuesto a la renta de su tabla propia, retenido en la fuente.",
+ n_cltpj:"El PJ no tiene 13º, vacaciones pagadas, FGTS ni seguro de desempleo: la reserva mensual sugerida repone 13º, 1/3 de vacaciones y FGTS por cuenta propia. Beneficios, estabilidad y el riesgo de quedarse sin contrato también entran en la decisión.",
+ n_interest:"Simulación sin impuestos (impuesto sobre rendimientos) ni cargos. La rentabilidad pasada no garantiza la futura.",
+ n_financ:"Sin seguros (MIP/DFI), cargos administrativos ni corrección monetaria — en el financiamiento inmobiliario real, la cuota final es mayor.",
+ n_fuelRule:"Sin consumo informado, vale la regla del 70%. Informa el km/l de tu auto para la cuenta exacta.",
+ n_invalid:"Revisa los valores: algo está en cero o fuera del intervalo válido.",
+ memoTitle:"Memoria de cálculo — BambuCalc"
+}};
+
+/* ================= helpers ================= */
+var lang="pt";
+function t(k){ if(T[lang]&&k in T[lang]) return T[lang][k]; if(k in T.pt) return T.pt[k]; return k; }
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function parseNum(v){
+  if(typeof v==="number") return v;
+  var s=String(v||"").trim().replace(/[R$\s]/g,"");
+  if(!s) return 0;
+  if(s.indexOf(",")>-1) s=s.replace(/\./g,"").replace(",",".");
+  var n=parseFloat(s); return isFinite(n)?n:0;
+}
+function fmt(n){ /* Brazilian money format in every language */
+  var neg=n<0; n=Math.abs(n);
+  return (neg?"− R$ ":"R$ ")+n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function num(n,d){ return n.toLocaleString(lang==="en"?"en-US":"pt-BR",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d}); }
+function pct(n,d){ return num(n,d==null?2:d)+"%"; }
+function r2(n){ return Math.round(n*100)/100; }
+
+/* ================= 2026 tables ================= */
+var INSS_BRACKETS=[[1621.00,0.075],[2902.84,0.09],[4354.27,0.12],[8475.55,0.14]];
+function inssCalc(base){
+  var total=0,prev=0,slices=[];
+  for(var i=0;i<INSS_BRACKETS.length;i++){
+    var cap=INSS_BRACKETS[i][0],rate=INSS_BRACKETS[i][1];
+    if(base>prev){
+      var slice=Math.min(base,cap)-prev, val=slice*rate;
+      total+=val; slices.push({from:prev,to:Math.min(base,cap),rate:rate,val:val});
+      prev=cap;
+    }
+  }
+  return {total:r2(total),slices:slices};
+}
+var IR_BRACKETS=[[2428.80,0,0],[2826.65,0.075,182.16],[3751.05,0.15,394.16],[4664.68,0.225,675.49],[Infinity,0.275,908.73]];
+function irrfCalc(gross,inss,dependents){
+  var legal=inss+189.59*(dependents||0), simplified=607.20;
+  var ded=Math.max(legal,simplified), dedKind=legal>=simplified?"legal":"simplified";
+  var base=Math.max(0,gross-ded), rate=0,deduct=0;
+  for(var i=0;i<IR_BRACKETS.length;i++){ if(base<=IR_BRACKETS[i][0]){ rate=IR_BRACKETS[i][1]; deduct=IR_BRACKETS[i][2]; break; } }
+  var taxTable=Math.max(0,r2(base*rate-deduct));
+  var reducer=0;
+  if(gross<=5000) reducer=Math.min(taxTable,312.89);
+  else if(gross<=7350) reducer=Math.min(taxTable,Math.max(0,r2(978.62-0.133145*gross)));
+  return {base:r2(base),ded:r2(ded),dedKind:dedKind,rate:rate,deduct:deduct,taxTable:taxTable,reducer:r2(reducer),tax:r2(taxTable-reducer)};
+}
+var PLR_BRACKETS=[[8214.40,0,0],[9922.28,0.075,616.08],[13167.00,0.15,1360.25],[16380.38,0.225,2347.78],[Infinity,0.275,3166.80]];
+function plrTax(total){
+  for(var i=0;i<PLR_BRACKETS.length;i++){
+    if(total<=PLR_BRACKETS[i][0]) return {rate:PLR_BRACKETS[i][1],deduct:PLR_BRACKETS[i][2],tax:Math.max(0,r2(total*PLR_BRACKETS[i][1]-PLR_BRACKETS[i][2]))};
+  }
+  return {rate:0,deduct:0,tax:0};
+}
+
+/* ================= tool definitions ================= */
+var ICONS={
+ salario:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+ rescisao:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12l5 5M15 12l-5 5"/>',
+ ferias:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.5 1.5M18 18l1.5 1.5M19.5 4.5 18 6M6 18l-1.5 1.5"/>',
+ decimo:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3"/>',
+ horas:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ seguro:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',
+ plr:'<path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/>',
+ cltpj:'<path d="M12 4v16M6 20h12M12 6 6 6m6 0 6 0M6 6l-2.5 6a3.5 3.5 0 0 0 5 0L6 6Zm12 0-2.5 6a3.5 3.5 0 0 0 5 0L18 6Z"/>',
+ juros:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/><path d="m4 12 6-5 5 3 5-6"/>',
+ financ:'<path d="m4 11 8-7 8 7"/><path d="M6 10v10h12V10M10 20v-6h4v6"/>',
+ combustivel:'<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M15 9l3 3v5a2 2 0 0 0 4 0V9l-3-3"/><path d="M8 7h4v4H8z"/>',
+ desconto:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1.6"/>',
+ porcentagem:'<path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.8"/><circle cx="16.5" cy="16.5" r="2.8"/>'
+};
+function F(id,type,def,opts){ return {id:id,type:type||"num",def:def,opts:opts||null}; }
+var TOOLS=[
+ {id:"salario",cat:"work",fields:[F("bruto","num",5000),F("dep","num",0),F("outros","num",0)],
+  example:{bruto:8000,dep:1,outros:250}},
+ {id:"rescisao",cat:"work",fields:[F("salario","num",4500),F("admissao","date","2023-01-15"),F("desligamento","date","2026-12-13"),
+   F("tipo","select","sem",["sem","pedido","acordo","justa"]),F("aviso","select","indenizado",["indenizado","trabalhado","nao"]),
+   F("vencidas","num",0),F("fgts","num",0)],
+  example:{salario:6000,admissao:"2022-03-01",desligamento:"2026-12-13",tipo:"sem",aviso:"indenizado",vencidas:1,fgts:0}},
+ {id:"ferias",cat:"work",fields:[F("salario","num",4500),F("dias","num",30),F("abono","num",0),F("dep","num",0)],
+  example:{salario:6000,dias:20,abono:10,dep:0}},
+ {id:"decimo",cat:"work",fields:[F("salario","num",4500),F("meses","num",12),F("dep","num",0)],
+  example:{salario:8000,meses:12,dep:1}},
+ {id:"horas",cat:"work",fields:[F("salario","num",3300),F("jornada","num",220),F("h50","num",10),F("h100","num",4),
+   F("noturnas","num",0),F("pctNoturno","num",20),F("dsr","check",true),F("uteis","num",22),F("descanso","num",4)],
+  example:{salario:4400,jornada:220,h50:12,h100:8,noturnas:20,pctNoturno:20,dsr:true,uteis:22,descanso:4}},
+ {id:"seguro",cat:"work",fields:[F("s1","num",3000),F("s2","num",3000),F("s3","num",3000),
+   F("pedido","select","1",["1","2","3"]),F("meses","num",24)],
+  example:{s1:4200,s2:4200,s3:4200,pedido:"1",meses:30}},
+ {id:"plr",cat:"work",fields:[F("valor","num",20000),F("anterior","num",0)],
+  example:{valor:12000,anterior:8000}},
+ {id:"cltpj",cat:"work",fields:[F("clt","num",10000),F("pj","num",14000),F("dep","num",0),F("beneficios","num",1200),
+   F("das","num",6),F("prolabore","num",0),F("contador","num",200)],
+  example:{clt:8000,pj:12000,dep:0,beneficios:1400,das:6,prolabore:0,contador:250}},
+ {id:"juros",cat:"fin",fields:[F("inicial","num",10000),F("aporte","num",1000),F("taxa","num",10),F("anos","num",10)],
+  example:{inicial:5000,aporte:1500,taxa:11,anos:15}},
+ {id:"financ",cat:"fin",fields:[F("valor","num",300000),F("taxa","num",10.5),F("meses","num",360)],
+  example:{valor:450000,taxa:11,meses:420}},
+ {id:"combustivel",cat:"day",fields:[F("etanol","num",3.89),F("gasolina","num",5.79),F("consE","num",0),F("consG","num",0)],
+  example:{etanol:4.19,gasolina:6.09,consE:8.5,consG:12}},
+ {id:"desconto",cat:"day",fields:[F("modo","select","aplicar",["aplicar","descobrir","aumento"]),
+   F("preco","num",299.90),F("pct","num",25),F("final","num",199.90)],
+  example:{modo:"descobrir",preco:499.90,pct:25,final:349.93}},
+ {id:"porcentagem",cat:"day",fields:[F("modo","select","de",["de","qual","var","regra"]),
+   F("a","num",15),F("b","num",800),F("c","num",120)],
+  example:{modo:"regra",a:4,b:240,c:7}}
+];
+var state={}, currentTool=null, currentCat="all", lastResultText="";
+TOOLS.forEach(function(tool){ state[tool.id]={}; tool.fields.forEach(function(f){ state[tool.id][f.id]=f.def; }); });
+
+/* ================= calculators ================= */
+function row(label,formula,value,cls){ return {label:label,formula:formula||"",value:value,cls:cls||""}; }
+function inssRows(inss){
+  return inss.slices.map(function(s){
+    return row(t("r_slice")+" "+pct(s.rate*100,1), fmt(s.from)+" → "+fmt(s.to), "− "+fmt(s.val),"neg");
+  });
+}
+function irRows(ir,gross){
+  var rows=[row(t("r_irDed"), t(ir.dedKind==="legal"?"r_legal":"r_simplified"), fmt(ir.ded)),
+    row(t("r_irBase"), fmt(gross)+" − "+fmt(ir.ded), fmt(ir.base)),
+    row(t("r_irTable"), pct(ir.rate*100,1)+" − "+fmt(ir.deduct), fmt(ir.taxTable))];
+  if(ir.reducer>0) rows.push(row(t("r_irReducer"),"","− "+fmt(ir.reducer),"pos"));
+  rows.push(row(t("r_irrf"),"","− "+fmt(ir.tax),"neg"));
+  return rows;
+}
+var CALC={
+salario:function(v){
+  var gross=v.bruto, inss=inssCalc(gross), ir=irrfCalc(gross,inss.total,v.dep);
+  var net=r2(gross-inss.total-ir.tax-v.outros);
+  var rows=[row(t("r_gross"),"",fmt(gross))].concat(inssRows(inss));
+  rows.push(row(t("r_inss"),"", "− "+fmt(inss.total),"neg"));
+  rows=rows.concat(irRows(ir,gross));
+  if(v.outros>0) rows.push(row(t("r_other"),"","− "+fmt(v.outros),"neg"));
+  rows.push(row(t("r_effRate"),"",pct(gross? (gross-net)/gross*100:0,1)));
+  var notes=[t("n_tables2026")]; if(ir.tax===0&&ir.taxTable>0) notes.unshift(t("n_taxFree"));
+  return {headLabel:t("r_net"),headValue:fmt(net),headSub:pct(gross?net/gross*100:0,1)+" "+t("r_gross").toLowerCase(),rows:rows,notes:notes};
+},
+rescisao:function(v){
+  var adm=new Date(v.admissao+"T12:00:00"), des=new Date(v.desligamento+"T12:00:00");
+  if(isNaN(adm)||isNaN(des)||des<adm||v.salario<=0) return {invalid:true};
+  var sal=v.salario;
+  var totalMonths=(des.getFullYear()-adm.getFullYear())*12+(des.getMonth()-adm.getMonth())+(des.getDate()>=adm.getDate()?0:-1);
+  var fullYears=Math.floor(totalMonths/12);
+  var noticeDays=Math.min(90,30+3*fullYears);
+  var saldo=r2(sal/30*des.getDate());
+  var aviso=0,avisoDesc=0;
+  if(v.aviso==="indenizado"&&(v.tipo==="sem"||v.tipo==="acordo")){
+    aviso=r2(sal/30*noticeDays*(v.tipo==="acordo"?0.5:1));
+  }
+  if(v.aviso==="nao"&&v.tipo==="pedido") avisoDesc=r2(sal);
+  var meses13=des.getMonth()+(des.getDate()>=15?1:0);
+  var decimo=v.tipo==="justa"?0:r2(sal/12*meses13);
+  var anniv=new Date(des.getFullYear(),adm.getMonth(),adm.getDate());
+  if(anniv>des) anniv=new Date(des.getFullYear()-1,adm.getMonth(),adm.getDate());
+  var mesesFerias=(des.getFullYear()-anniv.getFullYear())*12+(des.getMonth()-anniv.getMonth())+(des.getDate()-anniv.getDate()>=15?1:0);
+  mesesFerias=Math.max(0,Math.min(12,mesesFerias));
+  var feriasProp=v.tipo==="justa"?0:r2(sal/12*mesesFerias*4/3);
+  var feriasVenc=r2(Math.max(0,v.vencidas)*sal*4/3);
+  var fgtsEst=v.fgts<=0;
+  var fgts=v.fgts>0?v.fgts:r2(sal*0.08*Math.max(0,totalMonths));
+  var fineRate=v.tipo==="sem"?0.40:(v.tipo==="acordo"?0.20:0);
+  var fine=r2(fgts*fineRate);
+  var saque=v.tipo==="sem"?r2(fgts+fine):(v.tipo==="acordo"?r2(fgts*0.8+fine):0);
+  var verbas=r2(saldo+aviso+decimo+feriasProp+feriasVenc-avisoDesc);
+  var total=r2(verbas+saque);
+  var rows=[
+    row(t("r_monthsWorked"),"",fullYears+" "+t("r_years")+" "+(totalMonths%12)+" "+t("r_months")),
+    row(t("r_balance"),fmt(sal)+" ÷ 30 × "+des.getDate()+" "+t("r_days"),fmt(saldo))];
+  if(aviso>0) rows.push(row(t("r_notice"),noticeDays+" "+t("r_days")+(v.tipo==="acordo"?" × 50%":""),fmt(aviso)));
+  if(v.tipo!=="justa") rows.push(row(t("r_noticeDays"),"30 + 3 × "+fullYears,noticeDays+" "+t("r_days")));
+  if(decimo>0||v.tipo!=="justa") rows.push(row(t("r_thirteenthProp"),meses13+"/12 × "+fmt(sal),fmt(decimo)));
+  if(feriasProp>0||v.tipo!=="justa") rows.push(row(t("r_vacationProp"),mesesFerias+"/12 × "+fmt(sal)+" × 4/3",fmt(feriasProp)));
+  if(feriasVenc>0) rows.push(row(t("r_vacationOverdue"),v.vencidas+" × "+fmt(sal)+" × 4/3",fmt(feriasVenc)));
+  if(avisoDesc>0) rows.push(row(t("r_noticeDiscount"),"","− "+fmt(avisoDesc),"neg"));
+  rows.push(row(t("r_verbas"),"",fmt(verbas),"total"));
+  rows.push(row(t("r_fgtsBalance"),fgtsEst?"8% × "+fmt(sal)+" × "+totalMonths+" "+t("r_months"):"",fmt(fgts)));
+  if(fine>0) rows.push(row(t("r_fgtsFine"),pct(fineRate*100,0)+" × "+fmt(fgts),fmt(fine)));
+  rows.push(row(t("r_fgtsTotal"),v.tipo==="acordo"?"80% FGTS + "+pct(20,0):"",fmt(saque),"total"));
+  var notes=[t("n_sevGross")];
+  if(fgtsEst) notes.push(t("n_sevEstimate"));
+  if(v.tipo==="justa") notes.push(t("n_sevJusta"));
+  if(v.tipo==="acordo") notes.push(t("n_sevAcordo"));
+  return {headLabel:t("r_severanceTotal"),headValue:fmt(total),headSub:t("r_verbas")+": "+fmt(verbas)+" · FGTS: "+fmt(saque),rows:rows,notes:notes};
+},
+ferias:function(v){
+  var dias=Math.max(0,Math.min(30,v.dias)), abonoDias=Math.max(0,Math.min(10,v.abono));
+  var daily=v.salario/30, pay=r2(daily*dias), third=r2(pay/3);
+  var abono=r2(daily*abonoDias*4/3);
+  var taxable=r2(pay+third), inss=inssCalc(taxable), ir=irrfCalc(taxable,inss.total,v.dep);
+  var gross=r2(taxable+abono), net=r2(gross-inss.total-ir.tax);
+  var rows=[row(t("r_vacationPay"),fmt(v.salario)+" ÷ 30 × "+dias+" "+t("r_days"),fmt(pay)),
+    row(t("r_third"),fmt(pay)+" ÷ 3",fmt(third))];
+  if(abono>0) rows.push(row(t("r_abono"),abonoDias+" "+t("r_days")+" × "+fmt(daily)+" × 4/3",fmt(abono)));
+  rows.push(row(t("r_vacationGross"),"",fmt(gross),"total"));
+  rows.push(row(t("r_inss"),"","− "+fmt(inss.total),"neg"));
+  rows=rows.concat(irRows(ir,taxable));
+  return {headLabel:t("r_vacationTotal"),headValue:fmt(net),headSub:t("r_vacationGross")+": "+fmt(gross),rows:rows,
+    notes:[t("n_tables2026")].concat(abono>0?[t("n_vacAbono")]:[])};
+},
+decimo:function(v){
+  var meses=Math.max(0,Math.min(12,v.meses)), gross=r2(v.salario/12*meses);
+  var inss=inssCalc(gross), ir=irrfCalc(gross,inss.total,v.dep);
+  var first=r2(gross/2), second=r2(gross-inss.total-ir.tax-first), net=r2(first+second);
+  var rows=[row(t("r_thirteenthGross"),meses+"/12 × "+fmt(v.salario),fmt(gross)),
+    row(t("r_first"),fmt(gross)+" ÷ 2",fmt(first)),
+    row(t("r_inss"),"","− "+fmt(inss.total),"neg")];
+  rows=rows.concat(irRows(ir,gross));
+  rows.push(row(t("r_second"),fmt(gross)+" − "+fmt(inss.total)+" − "+fmt(ir.tax)+" − "+fmt(first),fmt(second),"total"));
+  var notes=[t("n_thirteenth"),t("n_tables2026")];
+  if(ir.tax===0&&ir.taxTable>0) notes.unshift(t("n_taxFree"));
+  return {headLabel:t("r_thirteenthTotal"),headValue:fmt(net),headSub:t("r_first")+": "+fmt(first)+" · "+t("r_second")+": "+fmt(second),rows:rows,notes:notes};
+},
+horas:function(v){
+  if(v.jornada<=0) return {invalid:true};
+  var hour=v.salario/v.jornada;
+  var h50=r2(hour*1.5*v.h50), h100=r2(hour*2*v.h100), night=r2(hour*(v.pctNoturno/100)*v.noturnas);
+  var sub=r2(h50+h100+night);
+  var dsr=v.dsr&&v.uteis>0?r2(sub/v.uteis*v.descanso):0;
+  var total=r2(sub+dsr);
+  var rows=[row(t("r_hourValue"),fmt(v.salario)+" ÷ "+num(v.jornada,0),fmt(hour))];
+  if(v.h50>0) rows.push(row(t("r_h50"),num(v.h50,1)+"h × "+fmt(hour)+" × 1,5",fmt(h50)));
+  if(v.h100>0) rows.push(row(t("r_h100"),num(v.h100,1)+"h × "+fmt(hour)+" × 2",fmt(h100)));
+  if(v.noturnas>0) rows.push(row(t("r_night"),num(v.noturnas,1)+"h × "+fmt(hour)+" × "+pct(v.pctNoturno,0),fmt(night)));
+  if(dsr>0) rows.push(row(t("r_dsr"),fmt(sub)+" ÷ "+num(v.uteis,0)+" × "+num(v.descanso,0),fmt(dsr)));
+  rows.push(row(t("r_salaryPlus"),fmt(v.salario)+" + "+fmt(total),fmt(r2(v.salario+total)),"total"));
+  return {headLabel:t("r_overtimeTotal"),headValue:fmt(total),headSub:t("r_salaryPlus")+": "+fmt(r2(v.salario+total)),rows:rows,notes:[t("n_overtime")]};
+},
+seguro:function(v){
+  var vals=[v.s1,v.s2,v.s3].filter(function(x){return x>0;});
+  if(!vals.length) return {invalid:true};
+  var avg=r2(vals.reduce(function(a,b){return a+b;},0)/vals.length);
+  var inst;
+  if(avg<=2222.17) inst=avg*0.8;
+  else if(avg<=3703.99) inst=1777.74+(avg-2222.17)*0.5;
+  else inst=2518.65;
+  inst=r2(Math.max(1621.00,Math.min(2518.65,inst)));
+  var m=v.meses, pedido=parseInt(v.pedido,10), parcels=0;
+  if(m>=24) parcels=5;
+  else if(m>=12) parcels=4;
+  else if(m>=9&&pedido>=2) parcels=3;
+  else if(m>=6&&pedido>=3) parcels=3;
+  var total=r2(inst*parcels);
+  var rows=[row(t("r_avgSalary"),"("+vals.map(fmt).join(" + ")+") ÷ "+vals.length,fmt(avg)),
+    row(t("r_installment"),avg<=2222.17?fmt(avg)+" × 80%":(avg<=3703.99?fmt(1777.74)+" + 50% × ("+fmt(avg)+" − "+fmt(2222.17)+")":fmt(2518.65)),fmt(inst)),
+    row(t("r_installments"),num(m,0)+" "+t("r_months"),parcels>0?String(parcels):"0")];
+  if(parcels===0) rows.push(row(t("r_noRight"),"","—","neg"));
+  return {headLabel:t("r_insuranceTotal"),headValue:fmt(total),
+    headSub:parcels>0?parcels+" × "+fmt(inst):t("r_noRight"),rows:rows,notes:[t("n_insurance")]};
+},
+plr:function(v){
+  var total=r2(v.valor+v.anterior);
+  var now=plrTax(total), before=plrTax(v.anterior);
+  var tax=r2(Math.max(0,now.tax-before.tax)), net=r2(v.valor-tax);
+  var rows=[row(t("r_plrGross"),fmt(v.anterior)+" + "+fmt(v.valor),fmt(total)),
+    row(t("r_plrRate"),"",pct(now.rate*100,1)),
+    row(t("r_plrTax"),pct(now.rate*100,1)+" × "+fmt(total)+" − "+fmt(now.deduct)+(before.tax>0?" − "+fmt(before.tax):""),"− "+fmt(tax),"neg")];
+  return {headLabel:t("r_plrNet"),headValue:fmt(net),
+    headSub:tax===0?pct(0,0)+" IR":pct(v.valor?tax/v.valor*100:0,1)+" IR",rows:rows,notes:[t("n_plr")]};
+},
+cltpj:function(v){
+  function pjNet(billing){
+    var pro=v.prolabore>0?v.prolabore:Math.max(1621,billing*0.28);
+    pro=Math.min(pro,Math.max(billing,0));
+    var das=r2(billing*v.das/100);
+    var inssPro=r2(Math.min(pro,8475.55)*0.11);
+    var ir=irrfCalc(pro,inssPro,v.dep);
+    return {pro:r2(pro),das:das,inssPro:inssPro,irPro:ir.tax,net:r2(billing-das-inssPro-ir.tax-v.contador)};
+  }
+  var inss=inssCalc(v.clt), ir=irrfCalc(v.clt,inss.total,v.dep);
+  var cltNet=r2(v.clt-inss.total-ir.tax);
+  var gross13=v.clt, inss13=inssCalc(gross13), ir13=irrfCalc(gross13,inss13.total,v.dep);
+  var net13=r2(gross13-inss13.total-ir13.tax);
+  var vacTaxable=r2(v.clt*4/3), inssVac=inssCalc(vacTaxable), irVac=irrfCalc(vacTaxable,inssVac.total,v.dep);
+  var vacExtraNet=r2((vacTaxable-inssVac.total-irVac.tax)-cltNet);
+  var fgtsYear=r2(v.clt*0.08*13.33);
+  var extraYear=r2(net13+vacExtraNet+fgtsYear);
+  var benefitsYear=r2(v.beneficios*12);
+  var cltAnnual=r2(cltNet*12+extraYear+benefitsYear);
+  var pj=pjNet(v.pj), pjAnnual=r2(pj.net*12);
+  var lo=0,hi=Math.max(v.clt*4,v.pj*2,1000);
+  for(var i=0;i<60;i++){ var mid=(lo+hi)/2; if(pjNet(mid).net*12<cltAnnual) lo=mid; else hi=mid; }
+  var breakeven=r2((lo+hi)/2);
+  var reserve=r2(extraYear/12);
+  var diff=r2(pjAnnual-cltAnnual);
+  var rows=[
+    row(t("r_cltMonthly"),fmt(v.clt)+" − "+fmt(inss.total)+" − "+fmt(ir.tax),fmt(cltNet)),
+    row(t("r_cltExtra"),"13º "+fmt(net13)+" + "+fmt(vacExtraNet)+" + FGTS "+fmt(fgtsYear),fmt(extraYear)),
+    row(t("r_benefitsYear"),fmt(v.beneficios)+" × 12",fmt(benefitsYear)),
+    row(t("r_cltAnnual"),"",fmt(cltAnnual),"total"),
+    row(t("r_prolabore"),v.prolabore>0?"":"28% × "+fmt(v.pj),fmt(pj.pro)),
+    row(t("r_das"),pct(v.das,2)+" × "+fmt(v.pj),"− "+fmt(pj.das),"neg"),
+    row(t("r_inssPro"),"11% × "+fmt(Math.min(pj.pro,8475.55)),"− "+fmt(pj.inssPro),"neg"),
+    row(t("r_irPro"),"","− "+fmt(pj.irPro),"neg"),
+    row(t("r_accountant"),"","− "+fmt(v.contador),"neg"),
+    row(t("r_pjMonthly"),"",fmt(pj.net)),
+    row(t("r_pjAnnual"),fmt(pj.net)+" × 12",fmt(pjAnnual),"total"),
+    row(t("r_diff"),"",fmt(diff),diff>=0?"pos":"neg"),
+    row(t("r_breakeven"),"",fmt(breakeven)),
+    row(t("r_reserve"),fmt(extraYear)+" ÷ 12",fmt(reserve))
+  ];
+  return {headLabel:diff>=0?t("r_pjAnnual"):t("r_cltAnnual"),headValue:fmt(Math.max(pjAnnual,cltAnnual)),
+    headSub:t("r_diff")+": "+fmt(diff)+" · "+t("r_breakeven")+": "+fmt(breakeven),rows:rows,
+    notes:[t("n_cltpj"),t("n_tables2026")]};
+},
+juros:function(v){
+  var years=Math.max(0,Math.min(60,Math.round(v.anos)));
+  var im=Math.pow(1+v.taxa/100,1/12)-1;
+  var bal=v.inicial, invested=v.inicial, series=[{y:0,inv:invested,bal:bal}];
+  for(var y=1;y<=years;y++){
+    for(var m=0;m<12;m++){ bal=bal*(1+im)+v.aporte; invested+=v.aporte; }
+    series.push({y:y,inv:r2(invested),bal:r2(bal)});
+  }
+  var rows=[row(t("r_monthlyRate"),"(1 + "+pct(v.taxa,2)+")^(1/12) − 1",pct(im*100,4)),
+    row(t("r_invested"),fmt(v.inicial)+" + "+fmt(v.aporte)+" × "+(years*12),fmt(invested)),
+    row(t("r_interestEarned"),fmt(bal)+" − "+fmt(invested),fmt(r2(bal-invested)),"pos")];
+  var table={head:[t("r_year"),t("r_contributed"),t("r_balanceCol")],
+    rows:series.slice(1).map(function(s){return [String(s.y),fmt(s.inv),fmt(s.bal)];})};
+  return {headLabel:t("r_finalAmount"),headValue:fmt(bal),
+    headSub:t("r_invested")+": "+fmt(invested)+" · "+t("r_interestEarned")+": "+fmt(r2(bal-invested)),
+    rows:rows,notes:[t("n_interest")],table:table,chart:barChart(series)};
+},
+financ:function(v){
+  var n=Math.max(1,Math.round(v.meses)), P=v.valor;
+  var i=Math.pow(1+v.taxa/100,1/12)-1;
+  var pricePay=i>0?P*i/(1-Math.pow(1+i,-n)):P/n;
+  var amort=P/n, sacFirst=amort+P*i, sacLast=amort+(P-amort*(n-1))*i;
+  var priceTotal=pricePay*n, priceInt=priceTotal-P;
+  var sacInt=0,bal=P,series=[{m:0,price:P,sac:P}],balPrice=P;
+  for(var k=1;k<=n;k++){
+    sacInt+=bal*i; bal-=amort;
+    balPrice=balPrice*(1+i)-pricePay;
+    if(k%12===0||k===n) series.push({m:k,price:Math.max(0,balPrice),sac:Math.max(0,bal)});
+  }
+  var sacTotal=P+sacInt;
+  var rows=[row(t("r_monthlyRate"),"(1 + "+pct(v.taxa,2)+")^(1/12) − 1",pct(i*100,4)),
+    row(t("r_pricePay"),"",fmt(pricePay)),
+    row(t("r_sacFirst"),fmt(amort)+" + "+pct(i*100,4)+" × "+fmt(P),fmt(sacFirst)),
+    row(t("r_sacLast"),"",fmt(sacLast)),
+    row(t("r_priceInterest"),fmt(priceTotal)+" − "+fmt(P),fmt(priceInt)),
+    row(t("r_sacInterest"),"",fmt(sacInt)),
+    row(t("r_priceTotal"),fmt(pricePay)+" × "+n,fmt(priceTotal)),
+    row(t("r_sacTotal"),"",fmt(sacTotal)),
+    row(t("r_saving"),fmt(priceInt)+" − "+fmt(sacInt),fmt(r2(priceInt-sacInt)),"pos")];
+  return {headLabel:t("r_saving"),headValue:fmt(r2(priceInt-sacInt)),
+    headSub:"Price "+fmt(pricePay)+"/"+t("r_months")+" · SAC "+fmt(sacFirst)+" → "+fmt(sacLast),
+    rows:rows,notes:[t("n_financ")],chart:lineChart(series)};
+},
+combustivel:function(v){
+  if(v.gasolina<=0||v.etanol<=0) return {invalid:true};
+  var ratio=v.etanol/v.gasolina*100;
+  var hasCons=v.consE>0&&v.consG>0;
+  var threshold=hasCons?v.consE/v.consG*100:70;
+  var ethanolWins=ratio<=threshold;
+  var costE=hasCons?v.etanol/v.consE:null, costG=hasCons?v.gasolina/v.consG:null;
+  var rows=[row(t("r_ratio"),fmt(v.etanol)+" ÷ "+fmt(v.gasolina),pct(ratio,1)),
+    row(t("r_threshold"),hasCons?num(v.consE,1)+" ÷ "+num(v.consG,1)+" km/l":"70%",pct(threshold,1)),
+    row(t("r_breakevenPrice"),pct(threshold,1)+" × "+fmt(v.gasolina),fmt(r2(v.gasolina*threshold/100)))];
+  if(hasCons){
+    rows.push(row(t("r_costKmE"),fmt(v.etanol)+" ÷ "+num(v.consE,1)+" km/l",fmt(costE)));
+    rows.push(row(t("r_costKmG"),fmt(v.gasolina)+" ÷ "+num(v.consG,1)+" km/l",fmt(costG)));
+    rows.push(row(t("r_save1000"),"",fmt(r2(Math.abs(costE-costG)*1000)),"pos"));
+  }
+  return {headLabel:ethanolWins?t("r_fuelVerdictE"):t("r_fuelVerdictG"),
+    headValue:pct(ratio,1),headSub:t("r_threshold")+": "+pct(threshold,1),
+    rows:rows,notes:hasCons?[]:[t("n_fuelRule")]};
+},
+desconto:function(v){
+  var rows=[],head,sub;
+  if(v.modo==="aplicar"){
+    var final=r2(v.preco*(1-v.pct/100)), saved=r2(v.preco-final);
+    rows=[row(t("r_discountPct"),pct(v.pct,2)+" × "+fmt(v.preco),"− "+fmt(saved),"neg"),
+      row(t("r_saved"),"",fmt(saved),"pos")];
+    head=fmt(final); sub=t("r_saved")+": "+fmt(saved);
+  }else if(v.modo==="descobrir"){
+    if(v.preco<=0) return {invalid:true};
+    var d=(v.preco-v.final)/v.preco*100;
+    rows=[row(t("r_saved"),fmt(v.preco)+" − "+fmt(v.final),fmt(r2(v.preco-v.final)),"pos"),
+      row(t("r_finalPrice"),"",fmt(v.final))];
+    head=pct(d,2); sub=fmt(v.preco)+" → "+fmt(v.final);
+  }else{
+    var f2=r2(v.preco*(1+v.pct/100));
+    rows=[row(t("r_increase"),pct(v.pct,2)+" × "+fmt(v.preco),"+"+fmt(r2(f2-v.preco)))];
+    head=fmt(f2); sub=fmt(v.preco)+" + "+pct(v.pct,2);
+  }
+  return {headLabel:v.modo==="descobrir"?t("r_discountPct"):t("r_finalPrice"),headValue:head,headSub:sub,rows:rows,notes:[]};
+},
+porcentagem:function(v){
+  var rows=[],head,formula="";
+  if(v.modo==="de"){ var r=v.b*v.a/100; formula=num(v.a)+" % × "+num(v.b); head=num(r); rows=[row(t("r_result"),formula,num(r))]; }
+  else if(v.modo==="qual"){ if(v.b===0) return {invalid:true}; var q=v.a/v.b*100; formula=num(v.a)+" ÷ "+num(v.b)+" × 100"; head=pct(q); rows=[row(t("r_result"),formula,pct(q))]; }
+  else if(v.modo==="var"){ if(v.a===0) return {invalid:true}; var ch=(v.b-v.a)/Math.abs(v.a)*100; formula="("+num(v.b)+" − "+num(v.a)+") ÷ "+num(v.a)+" × 100"; head=pct(ch); rows=[row(t("r_result"),formula,pct(ch),ch>=0?"pos":"neg")]; }
+  else { if(v.a===0) return {invalid:true}; var x=v.b*v.c/v.a; formula=num(v.b)+" × "+num(v.c)+" ÷ "+num(v.a); head=num(x); rows=[row(t("r_result"),formula,num(x))]; }
+  return {headLabel:t("r_result"),headValue:head,headSub:formula,rows:rows,notes:[]};
+}
+};
+
+/* ================= charts (hand-authored SVG) ================= */
+function barChart(series){
+  var W=560,H=220,pad=34,max=0;
+  series.forEach(function(s){ max=Math.max(max,s.bal); });
+  if(max<=0) return "";
+  var bw=(W-pad*2)/Math.max(1,series.length-1);
+  var bars="",line="";
+  series.slice(1).forEach(function(s,idx){
+    var x=pad+idx*bw, h=(H-pad*1.6)*s.bal/max, y=H-pad-h;
+    bars+='<rect x="'+(x+1)+'" y="'+y+'" width="'+Math.max(2,bw-2)+'" height="'+h+'" rx="2" fill="var(--brand2)" opacity="0.85"><title>'+s.y+": "+fmt(s.bal)+"</title></rect>";
+    var ly=H-pad-(H-pad*1.6)*s.inv/max;
+    line+=(idx===0?"M":"L")+(x+bw/2)+" "+ly+" ";
+  });
+  return '<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(t("r_balanceCol"))+'">'
+    +'<line x1="'+pad+'" y1="'+(H-pad)+'" x2="'+(W-pad)+'" y2="'+(H-pad)+'" stroke="var(--line)"/>'
+    +bars+'<path d="'+line+'" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'
+    +'<text x="'+pad+'" y="16" font-size="12" fill="var(--muted)">'+esc(fmt(max))+"</text>"
+    +'<text x="'+pad+'" y="'+(H-10)+'" font-size="12" fill="var(--muted)">'+esc(t("r_year"))+" 1</text>"
+    +'<text x="'+(W-pad-40)+'" y="'+(H-10)+'" font-size="12" fill="var(--muted)">'+esc(t("r_year"))+" "+(series.length-1)+"</text></svg>";
+}
+function lineChart(series){
+  var W=560,H=220,pad=34,max=0,maxM=1;
+  series.forEach(function(s){ max=Math.max(max,s.price,s.sac); maxM=Math.max(maxM,s.m); });
+  if(max<=0) return "";
+  function pts(key){
+    return series.map(function(s,idx){
+      var x=pad+(W-pad*2)*s.m/maxM, y=H-pad-(H-pad*1.6)*s[key]/max;
+      return (idx===0?"M":"L")+x.toFixed(1)+" "+y.toFixed(1);
+    }).join(" ");
+  }
+  return '<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Price x SAC">'
+    +'<line x1="'+pad+'" y1="'+(H-pad)+'" x2="'+(W-pad)+'" y2="'+(H-pad)+'" stroke="var(--line)"/>'
+    +'<path d="'+pts("price")+'" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'
+    +'<path d="'+pts("sac")+'" fill="none" stroke="var(--brand2)" stroke-width="2.5"/>'
+    +'<text x="'+pad+'" y="16" font-size="12" fill="var(--muted)">'+esc(fmt(max))+"</text>"
+    +'<text x="'+(W-pad-120)+'" y="16" font-size="12" fill="var(--accent)">— Price</text>'
+    +'<text x="'+(W-pad-60)+'" y="16" font-size="12" fill="var(--brand2)">— SAC</text>'
+    +'<text x="'+(W-pad-70)+'" y="'+(H-10)+'" font-size="12" fill="var(--muted)">'+maxM+" "+esc(t("r_months"))+"</text></svg>";
+}
+
+/* ================= UI ================= */
+function applyStatic(){
+  document.documentElement.lang=lang==="pt"?"pt-BR":lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent=t(el.getAttribute("data-i18n")); });
+  $("#heroTitle").innerHTML=t("heroTitle");
+  $("#search").placeholder=t("searchPh");
+  $("#exampleBtn").textContent="✦ "+t("example");
+  $("#copyBtn").textContent=t("copy");
+  $("#waBtn").textContent=t("whatsapp");
+  $("#dlBtn").textContent=t("download");
+  document.querySelectorAll(".lang button").forEach(function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-lang")===lang?"true":"false");
+  });
+  renderChips(); renderGrid();
+  if(currentTool) openTool(currentTool,false);
+}
+function renderChips(){
+  var cats=["all","work","fin","day"];
+  $("#chips").innerHTML=cats.map(function(c){
+    return '<button type="button" data-cat="'+c+'" aria-pressed="'+(currentCat===c)+'">'+esc(t("cat_"+c))+"</button>";
+  }).join("");
+  document.querySelectorAll("#chips button").forEach(function(b){
+    b.addEventListener("click",function(){ currentCat=b.getAttribute("data-cat"); renderChips(); renderGrid(); });
+  });
+}
+function renderGrid(){
+  var q=($("#search").value||"").toLowerCase().trim();
+  var list=TOOLS.filter(function(tool){
+    if(currentCat!=="all"&&tool.cat!==currentCat) return false;
+    if(!q) return true;
+    return (t("t_"+tool.id)+" "+t("d_"+tool.id)).toLowerCase().indexOf(q)>-1;
+  });
+  $("#grid").innerHTML=list.length?list.map(function(tool){
+    return '<button type="button" class="card" data-tool="'+tool.id+'">'
+      +'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[tool.id]+"</svg></span>"
+      +"<h3>"+esc(t("t_"+tool.id))+"</h3><p>"+esc(t("d_"+tool.id))+"</p>"
+      +'<span class="tag">'+esc(t("cat_"+tool.cat))+"</span></button>";
+  }).join(""):'<div class="empty">'+esc(t("noResults"))+"</div>";
+  document.querySelectorAll(".card").forEach(function(c){
+    c.addEventListener("click",function(){ openTool(c.getAttribute("data-tool"),true); });
+  });
+}
+function openTool(id,scroll){
+  currentTool=id;
+  var tool=TOOLS.filter(function(x){return x.id===id;})[0];
+  $("#homeView").hidden=true; $("#toolView").hidden=false;
+  $("#toolTitle").textContent=t("t_"+id);
+  $("#toolDesc").textContent=t("d_"+id)+(t("brNote")?" "+t("brNote"):"");
+  $("#toolFormula").textContent=t("f_"+id);
+  renderForm(tool); renderResult(tool);
+  if(scroll) window.scrollTo({top:0,behavior:"smooth"});
+  try{ history.replaceState(null,"","#"+id); }catch(e){}
+}
+function closeTool(){
+  currentTool=null;
+  $("#toolView").hidden=true; $("#homeView").hidden=false;
+  try{ history.replaceState(null,""," "); }catch(e){}
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderForm(tool){
+  var v=state[tool.id];
+  $("#toolForm").innerHTML=tool.fields.map(function(f){
+    var label=t("l_"+tool.id+"_"+f.id), val=v[f.id];
+    if(f.type==="check"){
+      return '<div class="field check"><label><input type="checkbox" data-f="'+f.id+'"'+(val?" checked":"")+"> "+esc(label)+"</label></div>";
+    }
+    if(f.type==="select"){
+      var opts=f.opts.map(function(o){
+        return '<option value="'+o+'"'+(String(val)===o?" selected":"")+">"+esc(t("o_"+tool.id+"_"+f.id+"_"+o))+"</option>";
+      }).join("");
+      return '<div class="field"><label for="f_'+f.id+'">'+esc(label)+'</label><select id="f_'+f.id+'" data-f="'+f.id+'">'+opts+"</select></div>";
+    }
+    if(f.type==="date"){
+      return '<div class="field"><label for="f_'+f.id+'">'+esc(label)+'</label><input type="date" id="f_'+f.id+'" data-f="'+f.id+'" value="'+esc(val)+'"></div>';
+    }
+    var shown=typeof val==="number"?String(val).replace(".",","):val;
+    return '<div class="field"><label for="f_'+f.id+'">'+esc(label)+'</label>'
+      +'<input type="text" inputmode="decimal" id="f_'+f.id+'" data-f="'+f.id+'" value="'+esc(shown)+'"></div>';
+  }).join("");
+  document.querySelectorAll("#toolForm [data-f]").forEach(function(inp){
+    inp.addEventListener("input",function(){
+      var f=tool.fields.filter(function(x){return x.id===inp.getAttribute("data-f");})[0];
+      if(f.type==="check") state[tool.id][f.id]=inp.checked;
+      else if(f.type==="select"||f.type==="date") state[tool.id][f.id]=inp.value;
+      else state[tool.id][f.id]=parseNum(inp.value);
+      renderResult(tool);
+    });
+  });
+}
+function renderResult(tool){
+  var res=CALC[tool.id](state[tool.id]);
+  var body=$("#resultBody");
+  if(res.invalid){
+    body.innerHTML='<div class="result-head"><div class="lbl">'+esc(t("r_result"))+'</div><div class="val">—</div></div>'
+      +'<ul class="notes"><li>'+esc(t("n_invalid"))+"</li></ul>";
+    lastResultText=t("t_"+tool.id)+"\n"+t("n_invalid");
+  }else{
+    var html='<div class="result-head"><div class="lbl">'+esc(res.headLabel)+'</div><div class="val">'+esc(res.headValue)+"</div>"
+      +(res.headSub?'<div class="sub">'+esc(res.headSub)+"</div>":"")+"</div>";
+    html+='<table class="steps"><tbody>'+res.rows.map(function(r){
+      return '<tr class="'+r.cls+'"><td>'+esc(r.label)+'</td><td class="f">'+esc(r.formula)+'</td><td class="v">'+esc(r.value)+"</td></tr>";
+    }).join("")+"</tbody></table>";
+    if(res.chart) html+='<div class="chart">'+res.chart+"</div>";
+    if(res.table){
+      html+='<div class="tablewrap"><table class="steps"><thead><tr>'
+        +res.table.head.map(function(h,idx){return '<th'+(idx>0?' class="v"':"")+">"+esc(h)+"</th>";}).join("")
+        +"</tr></thead><tbody>"
+        +res.table.rows.map(function(r){return "<tr>"+r.map(function(c,idx){return '<td'+(idx>0?' class="v"':"")+">"+esc(c)+"</td>";}).join("")+"</tr>";}).join("")
+        +"</tbody></table></div>";
+    }
+    if(res.notes&&res.notes.length)
+      html+='<ul class="notes">'+res.notes.map(function(n){return "<li>"+esc(n)+"</li>";}).join("")+"</ul>";
+    body.innerHTML=html;
+    var lines=[t("t_"+tool.id)+" — BambuCalc",res.headLabel+": "+res.headValue];
+    res.rows.forEach(function(r){ lines.push("• "+r.label+": "+r.value+(r.formula?"  ("+r.formula+")":"")); });
+    (res.notes||[]).forEach(function(n){ lines.push(n); });
+    lastResultText=lines.join("\n");
+  }
+  $("#waBtn").href="https://wa.me/?text="+encodeURIComponent(lastResultText);
+}
+function toast(msg){
+  var el=$("#toast"); el.textContent=msg; el.classList.add("show");
+  setTimeout(function(){ el.classList.remove("show"); },2400);
+}
+$("#copyBtn").addEventListener("click",function(){
+  function done(){ toast(t("copied")); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastResultText).then(done,function(){ fallbackCopy(); done(); });
+  }else{ fallbackCopy(); done(); }
+});
+function fallbackCopy(){
+  var ta=document.createElement("textarea");
+  ta.value=lastResultText; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+}
+$("#dlBtn").addEventListener("click",function(){
+  var tool=TOOLS.filter(function(x){return x.id===currentTool;})[0];
+  var html="<!doctype html><html lang=\""+lang+"\"><head><meta charset=\"utf-8\"><title>"
+    +esc(t("memoTitle"))+" — "+esc(t("t_"+currentTool))+"</title>"
+    +"<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;color:#14231a;line-height:1.55}"
+    +"h1{font-size:1.5rem}pre{white-space:pre-wrap;font-family:inherit;background:#f4f7f4;border:1px solid #d9e4da;border-radius:12px;padding:18px}"
+    +".small{color:#5a6d60;font-size:.88rem}</style></head><body>"
+    +"<h1>"+esc(t("t_"+currentTool))+" — BambuCalc</h1>"
+    +"<p class=\"small\">"+esc(t("f_"+currentTool))+"</p>"
+    +"<pre>"+esc(lastResultText)+"</pre>"
+    +"<p class=\"small\">"+esc(t("disclaimer"))+"</p>"
+    +"</body></html>";
+  var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="bambucalc-"+currentTool+".html";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+});
+$("#exampleBtn").addEventListener("click",function(){
+  var tool=TOOLS.filter(function(x){return x.id===currentTool;})[0];
+  Object.keys(tool.example).forEach(function(k){ state[tool.id][k]=tool.example[k]; });
+  renderForm(tool); renderResult(tool);
+});
+$("#backBtn").addEventListener("click",closeTool);
+$("#homeLink").addEventListener("click",function(e){ e.preventDefault(); closeTool(); });
+$("#search").addEventListener("input",renderGrid);
+document.querySelectorAll(".lang button").forEach(function(b){
+  b.addEventListener("click",function(){
+    lang=b.getAttribute("data-lang");
+    try{ localStorage.setItem("bambucalc-lang",lang); }catch(e){}
+    applyStatic();
+  });
+});
+
+/* ================= language detection ================= */
+(function init(){
+  var param=null;
+  try{ param=new URLSearchParams(location.search).get("lang"); }catch(e){}
+  if(param&&["pt","en","es"].indexOf(param)>-1) lang=param;
+  else{
+    var saved=null;
+    try{ saved=localStorage.getItem("bambucalc-lang"); }catch(e){}
+    if(saved&&["pt","en","es"].indexOf(saved)>-1) lang=saved;
+    else{
+      var nav=(navigator.language||"en").toLowerCase();
+      lang=nav.indexOf("pt")===0?"pt":(nav.indexOf("es")===0?"es":"en");
+    }
+  }
+  applyStatic();
+  var hash=(location.hash||"").replace("#","");
+  if(TOOLS.some(function(x){return x.id===hash;})) openTool(hash,false);
+})();
+</script>
+</body>
+</html>
