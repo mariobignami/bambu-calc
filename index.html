@@ -71,7 +71,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 8
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;padding:18px 0 8px}
 .card{text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
   padding:18px;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:8px;
-  transition:border-color .15s,transform .15s;min-height:150px}
+  transition:border-color .15s,transform .15s;min-height:150px;text-decoration:none}
 .card:hover{border-color:var(--brand2);transform:translateY(-2px)}
 .card .ic{width:44px;height:44px;border-radius:12px;background:var(--surface2);color:var(--brand);
   display:grid;place-items:center}
@@ -168,6 +168,80 @@ nav.fam a small{font-size:.72rem;font-weight:700;opacity:.85}
   .panel,.formula{border-color:#bbb}
 }
 </style>
+<!-- BAMBU-SEO -->
+<meta name="keywords" content="calculadora salário líquido, calculadora rescisão trabalhista, calculadora de férias, décimo terceiro calculadora, juros compostos calculadora">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://portalbambu.com.br/calc/">
+<meta property="og:title" content="BambuCalc — Calculadoras CLT e finanças">
+<meta property="og:description" content="BambuCalc: calculadora de salário líquido, rescisão trabalhista, férias, décimo terceiro, financiamento e juros compostos, grátis e sem cadastro.">
+<meta property="og:url" content="https://portalbambu.com.br/calc/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Família Bambu">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="BambuCalc — Calculadoras CLT e finanças">
+<meta name="twitter:description" content="BambuCalc: calculadora de salário líquido, rescisão trabalhista, férias, décimo terceiro, financiamento e juros compostos, grátis e sem cadastro.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "BambuCalc",
+  "url": "https://portalbambu.com.br/calc/",
+  "description": "BambuCalc: calculadora de salário líquido, rescisão trabalhista, férias, décimo terceiro, financiamento e juros compostos, grátis e sem cadastro.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Web",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": [
+    "pt-BR",
+    "en",
+    "es"
+  ],
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "BRL"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Portal Bambu",
+    "url": "https://portalbambu.com.br/"
+  },
+  "keywords": "calculadora salário líquido, calculadora rescisão trabalhista, calculadora de férias, décimo terceiro calculadora, juros compostos calculadora"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Como calculadora salário líquido?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Abra o BambuCalc, use a ferramenta na própria página e baixe ou copie o resultado. O BambuCalc funciona direto no navegador: seus arquivos e textos não saem do seu aparelho e não precisa de cadastro."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "O BambuCalc é grátis mesmo?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sim. O BambuCalc é gratuito, sem cadastro e sem limite artificial de uso. Ele faz parte da família Bambu de ferramentas online grátis."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Precisa instalar algum programa para usar o BambuCalc?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Não. Basta abrir o site no celular ou no computador. O BambuCalc funciona direto no navegador: seus arquivos e textos não saem do seu aparelho e não precisa de cadastro."
+      }
+    }
+  ]
+}
+</script>
+<!-- /BAMBU-SEO -->
 </head>
 <body>
 <header>
@@ -238,6 +312,8 @@ var iv=setInterval(function(){n++;
   else if(ins.getAttribute("data-ad-status")==="unfilled"||n>40){clearInterval(iv);}
 },500);})();
 </script>
+
+<!-- bambu:seo-tool -->
 
 <footer>
   <div class="wrap">
@@ -1106,13 +1182,13 @@ function renderGrid(){
     return (t("t_"+tool.id)+" "+t("d_"+tool.id)).toLowerCase().indexOf(q)>-1;
   });
   $("#grid").innerHTML=list.length?list.map(function(tool){
-    return '<button type="button" class="card" data-tool="'+tool.id+'">'
+    return '<a class="card" href="/calc/'+BAMBU_TOOL_SLUGS[tool.id]+'/" data-tool="'+tool.id+'">'
       +'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[tool.id]+"</svg></span>"
       +"<h3>"+esc(t("t_"+tool.id))+"</h3><p>"+esc(t("d_"+tool.id))+"</p>"
-      +'<span class="tag">'+esc(t("cat_"+tool.cat))+"</span></button>";
+      +'<span class="tag">'+esc(t("cat_"+tool.cat))+"</span></a>";
   }).join(""):'<div class="empty">'+esc(t("noResults"))+"</div>";
   document.querySelectorAll(".card").forEach(function(c){
-    c.addEventListener("click",function(){ openTool(c.getAttribute("data-tool"),true); });
+    c.addEventListener("click",function(e){ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return; e.preventDefault(); var id=c.getAttribute("data-tool"); openTool(id,true); bambuPushTool(id); });
   });
 }
 function openTool(id,scroll){
@@ -1124,12 +1200,10 @@ function openTool(id,scroll){
   $("#toolFormula").textContent=t("f_"+id);
   renderForm(tool); renderResult(tool);
   if(scroll) window.scrollTo({top:0,behavior:"smooth"});
-  try{ history.replaceState(null,"","#"+id); }catch(e){}
 }
 function closeTool(){
   currentTool=null;
   $("#toolView").hidden=true; $("#homeView").hidden=false;
-  try{ history.replaceState(null,""," "); }catch(e){}
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function renderForm(tool){
@@ -1216,81 +1290,7 @@ $("#dlBtn").addEventListener("click",function(){
     +esc(t("memoTitle"))+" — "+esc(t("t_"+currentTool))+"</title>"
     +"<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;color:#14231a;line-height:1.55}"
     +"h1{font-size:1.5rem}pre{white-space:pre-wrap;font-family:inherit;background:#f4f7f4;border:1px solid #d9e4da;border-radius:12px;padding:18px}"
-    +".small{color:#5a6d60;font-size:.88rem}</style><!-- BAMBU-SEO -->
-<meta name="keywords" content="calculadora salário líquido, calculadora rescisão trabalhista, calculadora de férias, décimo terceiro calculadora, juros compostos calculadora">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="https://portalbambu.com.br/calc/">
-<meta property="og:title" content="BambuCalc — Calculadoras CLT e finanças">
-<meta property="og:description" content="BambuCalc: calculadora de salário líquido, rescisão trabalhista, férias, décimo terceiro, financiamento e juros compostos, grátis e sem cadastro.">
-<meta property="og:url" content="https://portalbambu.com.br/calc/">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="pt_BR">
-<meta property="og:site_name" content="Família Bambu">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="BambuCalc — Calculadoras CLT e finanças">
-<meta name="twitter:description" content="BambuCalc: calculadora de salário líquido, rescisão trabalhista, férias, décimo terceiro, financiamento e juros compostos, grátis e sem cadastro.">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "BambuCalc",
-  "url": "https://portalbambu.com.br/calc/",
-  "description": "BambuCalc: calculadora de salário líquido, rescisão trabalhista, férias, décimo terceiro, financiamento e juros compostos, grátis e sem cadastro.",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "Web",
-  "browserRequirements": "Requires JavaScript",
-  "inLanguage": [
-    "pt-BR",
-    "en",
-    "es"
-  ],
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "BRL"
-  },
-  "isPartOf": {
-    "@type": "WebSite",
-    "name": "Portal Bambu",
-    "url": "https://portalbambu.com.br/"
-  },
-  "keywords": "calculadora salário líquido, calculadora rescisão trabalhista, calculadora de férias, décimo terceiro calculadora, juros compostos calculadora"
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Como calculadora salário líquido?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Abra o BambuCalc, use a ferramenta na própria página e baixe ou copie o resultado. O BambuCalc funciona direto no navegador: seus arquivos e textos não saem do seu aparelho e não precisa de cadastro."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "O BambuCalc é grátis mesmo?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Sim. O BambuCalc é gratuito, sem cadastro e sem limite artificial de uso. Ele faz parte da família Bambu de ferramentas online grátis."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Precisa instalar algum programa para usar o BambuCalc?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Não. Basta abrir o site no celular ou no computador. O BambuCalc funciona direto no navegador: seus arquivos e textos não saem do seu aparelho e não precisa de cadastro."
-      }
-    }
-  ]
-}
-</script>
-<!-- /BAMBU-SEO -->
-</head><body>"
+    +".small{color:#5a6d60;font-size:.88rem}</style></head><body>"
     +"<h1>"+esc(t("t_"+currentTool))+" — BambuCalc</h1>"
     +"<p class=\"small\">"+esc(t("f_"+currentTool))+"</p>"
     +"<pre>"+esc(lastResultText)+"</pre>"
@@ -1308,8 +1308,8 @@ $("#exampleBtn").addEventListener("click",function(){
   Object.keys(tool.example).forEach(function(k){ state[tool.id][k]=tool.example[k]; });
   renderForm(tool); renderResult(tool);
 });
-$("#backBtn").addEventListener("click",closeTool);
-$("#homeLink").addEventListener("click",function(e){ e.preventDefault(); closeTool(); });
+$("#backBtn").addEventListener("click",function(){ closeTool(); bambuPushHome(); });
+$("#homeLink").addEventListener("click",function(e){ e.preventDefault(); closeTool(); bambuPushHome(); });
 $("#search").addEventListener("input",renderGrid);
 document.querySelectorAll(".lang button").forEach(function(b){
   b.addEventListener("click",function(){
@@ -1317,6 +1317,36 @@ document.querySelectorAll(".lang button").forEach(function(b){
     try{ localStorage.setItem("bambucalc-lang",lang); }catch(e){}
     applyStatic();
   });
+});
+
+/* ---------- páginas por ferramenta (Portal Bambu) ---------- */
+var BAMBU_TOOL_SLUGS={"salario":"salario-liquido","rescisao":"calculadora-de-rescisao","ferias":"calculadora-de-ferias","decimo":"decimo-terceiro","horas":"horas-extras","seguro":"seguro-desemprego","plr":"calculadora-de-plr","cltpj":"clt-ou-pj","juros":"juros-compostos","financ":"financiamento-price-sac","combustivel":"etanol-ou-gasolina","desconto":"calculadora-de-desconto","porcentagem":"porcentagem"};
+var BAMBU_SLUG_TOOLS={}; Object.keys(BAMBU_TOOL_SLUGS).forEach(function(k){BAMBU_SLUG_TOOLS[BAMBU_TOOL_SLUGS[k]]=k;});
+var BAMBU_HOME_TITLE=document.title;
+function bambuToolFromUrl(){
+  if(window.__BAMBU_INITIAL_TOOL__&&BAMBU_TOOL_SLUGS[window.__BAMBU_INITIAL_TOOL__])return window.__BAMBU_INITIAL_TOOL__;
+  var m=location.pathname.match(/\/calc\/([^\/]+)\/?$/);
+  return m&&BAMBU_SLUG_TOOLS[m[1]]?BAMBU_SLUG_TOOLS[m[1]]:null;
+}
+function bambuToolTitle(id){
+  return t("t_"+id)+" online grátis | BambuCalc";
+}
+function bambuPushTool(id){
+  var slug=BAMBU_TOOL_SLUGS[id]; if(!slug)return;
+  if(location.pathname!==("/calc/"+slug+"/"))history.pushState({bambuTool:id},"","/calc/"+slug+"/"+location.search);
+  document.title=bambuToolTitle(id);
+}
+function bambuPushHome(){
+  if(location.pathname!=="/calc/")history.pushState({bambuTool:null},"","/calc/"+location.search);
+  document.title=BAMBU_HOME_TITLE;
+}
+function bambuOpenTool(id){
+  if(id)openTool(id,false); else closeTool();
+}
+window.addEventListener("popstate",function(e){
+  var id=(e.state&&e.state.bambuTool)||bambuToolFromUrl()||null;
+  bambuOpenTool(id);
+  document.title=id?bambuToolTitle(id):BAMBU_HOME_TITLE;
 });
 
 /* ================= language detection ================= */
@@ -1334,8 +1364,10 @@ document.querySelectorAll(".lang button").forEach(function(b){
     }
   }
   applyStatic();
+  var bambuInitTool=bambuToolFromUrl();
   var hash=(location.hash||"").replace("#","");
-  if(TOOLS.some(function(x){return x.id===hash;})) openTool(hash,false);
+  if(bambuInitTool) openTool(bambuInitTool,false);
+  else if(TOOLS.some(function(x){return x.id===hash;})) openTool(hash,false);
 })();
 </script>
 </body>
