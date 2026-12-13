@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="google-adsense-account" content="ca-pub-5726177251340565">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3XKNFJ2JWL"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-3XKNFJ2JWL');</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5726177251340565" crossorigin="anonymous"></script>
 <meta name="description" content="BambuCalc — calculadoras brasileiras gratuitas: salário líquido, rescisão, férias, 13º, CLT x PJ, seguro-desemprego, PLR, juros compostos e mais. Tabelas de 2026, tudo no navegador.">
 <title>BambuCalc — Calculadoras CLT e finanças</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b6e3f'/%3E%3Crect x='13' y='10' width='9' height='44' rx='4' fill='%23a7e8c3'/%3E%3Crect x='13' y='23' width='9' height='3' fill='%230b6e3f'/%3E%3Crect x='13' y='37' width='9' height='3' fill='%230b6e3f'/%3E%3Ccircle cx='36' cy='20' r='5' fill='none' stroke='%23ffd166' stroke-width='4'/%3E%3Ccircle cx='49' cy='44' r='5' fill='none' stroke='%23ffd166' stroke-width='4'/%3E%3Cpath d='M50 15 L34 49' stroke='%23ffd166' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -40,6 +44,9 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 8
 .logo b{font-size:1.28rem;font-weight:800;letter-spacing:-.02em}
 .logo b span{color:var(--brand)}
 .logo small{display:block;font-size:.68rem;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.fam-badge{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.85rem;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;min-height:36px;white-space:nowrap}
+.fam-badge:hover{color:var(--brand);border-color:var(--brand)}
+.fam-badge svg{color:var(--brand2);flex:none}
 .lang{margin-left:auto;display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px}
 .lang button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:.82rem;
   padding:6px 13px;border-radius:999px;cursor:pointer;min-height:36px;min-width:48px}
@@ -122,6 +129,17 @@ table.steps tr.pos td.v{color:var(--good)}
   padding:16px 18px;color:var(--muted);font-size:.9rem}
 footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;color:var(--muted);font-size:.88rem}
 footer .src a{margin-right:14px}
+footer .fam-title{font-weight:800;color:var(--ink);margin:26px 0 10px;display:flex;align-items:center;gap:8px;font-size:1rem}
+footer .fam-title svg{color:var(--brand2);flex:none}
+nav.fam{display:flex;flex-wrap:wrap;gap:8px 10px;margin-bottom:18px}
+nav.fam a{color:var(--muted);text-decoration:none;font-weight:600;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;min-height:36px;display:inline-flex;align-items:center;gap:6px}
+nav.fam a:hover{color:var(--brand);border-color:var(--brand)}
+nav.fam a[aria-current="page"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+nav.fam a small{font-size:.72rem;font-weight:700;opacity:.85}
+.ad-slot{margin:0 auto;max-width:728px;min-height:0;text-align:center;overflow:hidden}
+.ad-slot .ad-label{display:none;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.ad-slot.filled{margin:30px auto 2px}
+.ad-slot.filled .ad-label{display:block}
 .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:11px 20px;
   border-radius:999px;font-weight:700;font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
@@ -132,6 +150,11 @@ footer .src a{margin-right:14px}
   .grid{grid-template-columns:1fr 1fr}
   .hero{padding-top:26px}
 }
+@media (max-width:600px){
+  header{position:static}
+  .hbar{flex-wrap:wrap;row-gap:8px}
+  .fam-badge{order:3}
+}
 @media (max-width:520px){
   .grid{grid-template-columns:1fr}
   .card{min-height:0}
@@ -139,17 +162,12 @@ footer .src a{margin-right:14px}
   table.steps td.f{display:none}
 }
 @media print{
-  header,.hero,.grid,.back,.actions,.chips,footer,.toast,#exampleBtn{display:none!important}
+  header,.hero,.grid,.back,.actions,.chips,footer,.toast,#exampleBtn,.ad-slot{display:none!important}
   body{background:#fff;color:#000}
   .cols{grid-template-columns:1fr}
   .panel,.formula{border-color:#bbb}
 }
 </style>
-<!-- Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-3XKNFJ2JWL"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-3XKNFJ2JWL');</script>
-<!-- Google AdSense -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5726177251340565" crossorigin="anonymous"></script>
 </head>
 <body>
 <header>
@@ -158,6 +176,7 @@ footer .src a{margin-right:14px}
       <svg viewBox="0 0 64 64" role="img" aria-label="BambuCalc logo"><rect width="64" height="64" rx="14" fill="#0b6e3f"/><rect x="13" y="10" width="9" height="44" rx="4" fill="#a7e8c3"/><rect x="13" y="23" width="9" height="3" fill="#0b6e3f"/><rect x="13" y="37" width="9" height="3" fill="#0b6e3f"/><path d="M17.5 10 q10 -6 14 2 q-8 4 -14 -2" fill="#2fbf71"/><circle cx="36" cy="20" r="5" fill="none" stroke="#ffd166" stroke-width="4"/><circle cx="49" cy="44" r="5" fill="none" stroke="#ffd166" stroke-width="4"/><path d="M50 15 L34 49" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/></svg>
       <span><b>Bambu<span>Calc</span></b><small data-i18n="tagline"></small></span>
     </a>
+    <a class="fam-badge" href="https://mariobignami.github.io/" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 22V8"/><path d="M12 8C12 5 9.5 3 6 3c0 3.5 2 5.5 6 5z"/><path d="M12 13c0-3 2.5-5 6-5 0 3.5-2 5.5-6 5z"/></svg><span data-i18n="famBadge">Família Bambu</span></a>
     <nav class="lang" aria-label="Language">
       <button type="button" data-lang="pt">PT</button>
       <button type="button" data-lang="en">EN</button>
@@ -207,6 +226,19 @@ footer .src a{margin-right:14px}
   </section>
 </main>
 
+<div class="wrap"><div class="ad-slot" id="adSlot">
+  <span class="ad-label" data-i18n="adLabel">Publicidade</span>
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5726177251340565" data-ad-format="auto" data-full-width-responsive="true"></ins>
+</div></div>
+<script>
+try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}
+(function(){var slot=document.getElementById("adSlot"),ins=slot.querySelector("ins"),n=0;
+var iv=setInterval(function(){n++;
+  if(ins.getAttribute("data-ad-status")==="filled"||ins.offsetHeight>10){slot.classList.add("filled");clearInterval(iv);}
+  else if(ins.getAttribute("data-ad-status")==="unfilled"||n>40){clearInterval(iv);}
+},500);})();
+</script>
+
 <footer>
   <div class="wrap">
     <p class="src"><b data-i18n="sources"></b><br>
@@ -215,6 +247,22 @@ footer .src a{margin-right:14px}
       <a href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026" target="_blank" rel="noopener">Receita Federal — tabelas de IR 2026 (IRRF e PLR)</a>
       <a href="https://www.gov.br/secom/pt-br/acompanhe-a-secom/noticias/2026/01/governo-do-brasil-reajusta-valores-do-seguro-desemprego" target="_blank" rel="noopener">Ministério do Trabalho — seguro-desemprego 2026</a>
     </p>
+    <p class="fam-title"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 22V8"/><path d="M12 8C12 5 9.5 3 6 3c0 3.5 2 5.5 6 5z"/><path d="M12 13c0-3 2.5-5 6-5 0 3.5-2 5.5-6 5z"/></svg><span data-i18n="famTitle">Família Bambu</span></p>
+    <nav class="fam" aria-label="Família Bambu">
+      <a href="https://mariobignami.github.io/" target="_blank" rel="noopener"><span data-i18n="portal">Portal</span></a>
+      <a href="https://mariobignami.github.io/bambupdf/" target="_blank" rel="noopener">BambuPDF</a>
+      <a href="https://mariobignami.github.io/bambu-video/" target="_blank" rel="noopener">BambuVídeo</a>
+      <a href="https://mariobignami.github.io/bambu-audio/" target="_blank" rel="noopener">BambuÁudio</a>
+      <a href="https://mariobignami.github.io/bambu-foto/" target="_blank" rel="noopener">BambuFoto</a>
+      <a href="https://mariobignami.github.io/bambu-qr/" target="_blank" rel="noopener">BambuQR</a>
+      <a href="https://mariobignami.github.io/bambu-curriculo/" target="_blank" rel="noopener">BambuCurrículo</a>
+      <a href="https://mariobignami.github.io/bambu-calc/" aria-current="page">BambuCalc <small data-i18n="youAreHere">(você está aqui)</small></a>
+      <a href="https://mariobignami.github.io/bambu-dev/" target="_blank" rel="noopener">BambuDev</a>
+      <a href="https://mariobignami.github.io/bambu-negocio/" target="_blank" rel="noopener">BambuNegócio</a>
+      <a href="https://mariobignami.github.io/bambu-texto/" target="_blank" rel="noopener">BambuTexto</a>
+      <a href="https://mariobignami.github.io/bambu-moeda/" target="_blank" rel="noopener">BambuMoeda</a>
+      <a href="https://mariobignami.github.io/fipefacil/" target="_blank" rel="noopener">FipeFácil</a>
+    </nav>
     <p data-i18n="footerNote"></p>
   </div>
 </footer>
@@ -236,6 +284,7 @@ pt:{
  noResults:"Nenhuma calculadora encontrada para essa busca.",
  disclaimer:"⚠️ Estimativa para você conferir e planejar — não substitui o RH, o contador ou um advogado trabalhista. Convenções coletivas, verbas variáveis e descontos específicos da sua empresa podem mudar o valor final.",
  sources:"Fontes oficiais das tabelas de 2026:",
+ famBadge:"Família Bambu", famTitle:"Família Bambu", portal:"Portal", youAreHere:"(você está aqui)", adLabel:"Publicidade",
  footerNote:"BambuCalc · Calculadoras gratuitas com as regras do Brasil. Valores em reais (R$), com formatação brasileira.",
  brNote:"",
  /* tools */
@@ -359,6 +408,7 @@ en:{
  noResults:"No calculator found for that search.",
  disclaimer:"⚠️ An estimate for checking and planning — it does not replace HR, an accountant or a labor lawyer. Collective agreements, variable pay and company-specific deductions can change the final amount. Labor rules shown are Brazil's (CLT).",
  sources:"Official sources for the 2026 tables:",
+ famBadge:"Bambu Family", famTitle:"Bambu Family", portal:"Portal", youAreHere:"(you are here)", adLabel:"Advertisement",
  footerNote:"BambuCalc · Free calculators using Brazil's rules. Amounts in Brazilian reais (R$), in Brazilian number format.",
  brNote:"Note: these are Brazilian labor rules (CLT), INSS and income-tax tables for 2026.",
  t_salario:"Net salary (CLT)", d_salario:"2026 INSS and income tax, with the exemption up to R$ 5.000 and the reducer up to R$ 7.350.",
@@ -479,6 +529,7 @@ es:{
  noResults:"Ninguna calculadora encontrada para esa búsqueda.",
  disclaimer:"⚠️ Estimación para revisar y planificar — no reemplaza a RR. HH., al contador ni a un abogado laboral. Los convenios colectivos, pagos variables y descuentos específicos de tu empresa pueden cambiar el valor final. Las reglas laborales mostradas son las de Brasil (CLT).",
  sources:"Fuentes oficiales de las tablas de 2026:",
+ famBadge:"Familia Bambu", famTitle:"Familia Bambu", portal:"Portal", youAreHere:"(estás aquí)", adLabel:"Publicidad",
  footerNote:"BambuCalc · Calculadoras gratuitas con las reglas de Brasil. Valores en reales (R$), con formato numérico brasileño.",
  brNote:"Nota: son las reglas laborales de Brasil (CLT), con tablas de INSS e impuesto a la renta de 2026.",
  t_salario:"Salario neto CLT", d_salario:"INSS e impuesto a la renta de 2026, con exención hasta R$ 5.000 y reductor hasta R$ 7.350.",
